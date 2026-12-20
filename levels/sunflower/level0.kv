@@ -1,0 +1,25 @@
+# Sunflower (Helianthus annuus), level 0: three coarse world parameters.
+# Values come from published ranges. They are test conditions, not model parameters.
+#
+# Sources:
+#   FAO EcoCrop data sheet, Helianthus annuus
+#     https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1191
+#     temperature optimal 17-34 C, absolute 5-45 C
+#     rainfall optimal 600-1000 mm/year, absolute 300-1600 mm/year
+#     light intensity: very bright
+#   Ideal growing temperature 21-26 C:  https://eos.com/blog/how-to-grow-sunflowers/
+#   Grows well within 20-25 C:          crop production notes (FAO-style ranges)
+#
+# Coarse mapping (a guess, refined at later levels):
+#   water 0..1 = annual rainfall / 1600 mm (the absolute maximum)
+#   light 0..1 = share of full bright sun
+# Not modelled yet: waterlogging. More water never hurts at this level.
+
+light       => [0.2, 0.5, 1.0]                  # 1.0 = very bright, the optimum
+water       => [0.19, 0.375, 0.625, 1.0]        # 300, 600, 1000, 1600 mm/year
+temperature => [5, 17, 23, 34, 45]              # absolute min, optimal min, ideal, optimal max, absolute max
+temp_null   => 23                               # middle of the 21-26 C ideal
+guess       => [1.0, 0.5, 23]                   # very bright, about 800 mm/year, 23 C
+
+seeds       => 8
+steps       => 50000
