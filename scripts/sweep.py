@@ -3,8 +3,12 @@
 Run every world in a level file through ./life and report which pass.
 
 Fit test (premise 10, stated in premise terms only):
-  1. it stays inside the set: still alive at the end of the run
-  2. by its own actions: it grew beyond the seed (peak > 1 node)
+  from a seed:
+    1. it stays inside the set: still alive at the end of the run
+    2. by its own actions: it grew beyond the seed (peak > 1 node)
+  from a thriving plant (level has start => [height, depth, width]):
+    1. still alive at the end of the run
+    2. stable: final size within the level's band of the start size
 A world passes when at least half of its seeds pass.
 
 Usage: python3 scripts/sweep.py levels/level0.kv
@@ -19,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIFE = os.path.join(ROOT, "life")
+BAND = (0.5, 1.5)   # stable = final size between these multiples of the start size
 
 
 def read_level(path):
@@ -41,8 +46,13 @@ def run(light, water, temp, temp_null, seed, steps, extra=()):
         [LIFE, "-Q", "-s", str(seed), "-n", str(int(steps)),
          "-L", str(light), "-W", str(water), "-T", str(temp), "-N", str(temp_null)] + list(extra),
         capture_output=True, text=True, check=True).stdout
-    m = dict(re.findall(r"(\w+)=(-?\d+)", out))
-    return int(m["alive"]) == 1 and int(m["peak"]) > 1, int(m["alive"]), int(m["peak"])
+    m = {k: int(v) for k, v in re.findall(r"(\w+)=(-?\d+)", out)}
+    if m["start"] > 1:               # started as a plant: must stay alive and stable
+        lo, hi = BAND
+        ok = m["alive"] == 1 and lo * m["start"] <= m["nodes"] <= hi * m["start"]
+    else:                            # started as a seed: must stay alive and grow
+        ok = m["alive"] == 1 and m["peak"] > 1
+    return ok, m["alive"], m["nodes"]
 
 
 def main():
@@ -59,12 +69,18 @@ def main():
         extra += ["-P", str(lv["photoperiod"])]
     if "water_every" in lv:          # indoor: watering on a schedule
         extra += ["-E", str(lv["water_every"])]
+    if "start" in lv:                # begin from a thriving plant, not a seed
+        extra += ["-S", ",".join(str(int(v)) for v in lv["start"])]
+    global BAND
+    if "stable" in lv:
+        BAND = tuple(lv["stable"])
 
     jobs = [(w, s) for w in worlds for s in range(1, seeds + 1)]
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as ex:
         results = list(ex.map(lambda j: run(*j[0], tn, j[1], steps, extra), jobs))
 
-    print("%-6s %-6s %-6s  %-8s %-8s %-6s" % ("light", "water", "temp", "alive", "grew", "pass"))
+    col = "stable" if "start" in lv else "grew"
+    print("%-6s %-6s %-6s  %-8s %-8s %-6s" % ("light", "water", "temp", "alive", col, "pass"))
     passed = 0
     for i, w in enumerate(worlds):
         r = results[i * seeds:(i + 1) * seeds]

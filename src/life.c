@@ -56,6 +56,10 @@ static double temp_null = 20.0;     /* guessed temperature where pressure is rel
 /* indoor world: lamps on a fixed photoperiod, watering on a schedule */
 static double photoperiod = 0;      /* hours of light per 24 h; 0 = outdoor sun */
 static double water_every = 0;      /* days between waterings; 0 = random rain */
+
+/* starting state: a seed, or a thriving plant placed as a test condition.
+   The rules never see this shape; it is only where the run begins. */
+static int start_h = 0, start_d = 0, start_w = 0;  /* height, depth, width; 0 = seed */
 static long   steps = 20000;
 
 static const int DX[4] = {1, -1, 0, 0}, DY[4] = {0, 0, 1, -1};
@@ -219,7 +223,7 @@ static void render(long t) {
 
 int main(int argc, char **argv) {
     int c, every = 0, seed = 0;
-    while ((c = getopt(argc, argv, "n:r:s:d:iqQL:W:T:N:P:E:")) != -1) {
+    while ((c = getopt(argc, argv, "n:r:s:d:iqQL:W:T:N:P:E:S:")) != -1) {
         switch (c) {
         case 'n': steps = atol(optarg); break;
         case 'r': every = atoi(optarg); break;
@@ -234,11 +238,13 @@ int main(int argc, char **argv) {
         case 'N': temp_null = atof(optarg); break;
         case 'P': photoperiod = atof(optarg); break;
         case 'E': water_every = atof(optarg); break;
+        case 'S': sscanf(optarg, "%d,%d,%d", &start_h, &start_d, &start_w); break;
         default:
             fprintf(stderr,
                 "usage: %s [-n steps] [-r render_every] [-s seed] [-d day_length] [-i] [-q] [-Q]\n"
                 "          [-L light 0..1] [-W water 0..1] [-T temp C] [-N temp_null C]\n"
                 "          [-P photoperiod hours] [-E water every N days]\n"
+                "          [-S height,depth,width: start from a thriving plant]\n"
                 "  -i  world from stdin: lines like 'sun => 0.4' or 'rain => 1'\n"
                 "  -Q  one result line only, for sweeps\n", argv[0]);
             return 1;
@@ -248,10 +254,20 @@ int main(int argc, char **argv) {
     for (int y = GROUND; y < H; y++)
         for (int x = 0; x < W; x++) water[y][x] = water_level * (0.4 + 0.6 * rnd());
 
-    /* one seed node at the surface, starting at null */
-    Node *s = &node[GROUND][W / 2];
-    s->alive = 1;
-    for (int k = 0; k < NU; k++) unit_init(&s->u[k], &CHEM, CHEM.base);
+    /* starting state, every node at null */
+    int start = 0, cx = W / 2;
+    #define PLACE(yy, xx) do { Node *s_ = &node[(yy)][(xx)]; if (!s_->alive) { s_->alive = 1; start++; \
+        for (int k = 0; k < NU; k++) unit_init(&s_->u[k], &CHEM, CHEM.base); } } while (0)
+    if (start_h > 0 || start_d > 0) {
+        /* a thriving plant: a column through the surface, a crown on top, a spread below */
+        for (int y = GROUND - start_h; y < GROUND + start_d; y++) PLACE(y, cx);
+        for (int dx = -start_w / 2; dx <= start_w / 2; dx++) {
+            if (start_h > 0) { PLACE(GROUND - start_h, cx + dx); PLACE(GROUND - start_h + 1, cx + dx); }
+            if (start_d > 0) PLACE(GROUND + start_d - 1, cx + dx);
+        }
+    } else {
+        PLACE(GROUND, cx);            /* one seed at the surface */
+    }
 
     long died_at = -1;
     int peak = 0;
@@ -271,7 +287,7 @@ int main(int argc, char **argv) {
     int n, top, bot; double pw, pl;
     stats(&n, &top, &bot, &pw, &pl);
     if (summary) {
-        printf("result alive=%d nodes=%d peak=%d died_at=%ld\n", died_at < 0, n, peak, died_at);
+        printf("result alive=%d nodes=%d peak=%d start=%d died_at=%ld\n", died_at < 0, n, peak, start, died_at);
         return 0;
     }
     if (died_at >= 0) printf("\nall nodes died at t %ld (peak %d nodes)\n", died_at, peak);

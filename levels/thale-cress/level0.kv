@@ -20,6 +20,9 @@ temperature => [12, 18, 22, 26, 30]        # 22 is standard; 26 and 30 are the w
 temp_null   => 22
 guess       => [0.83, 0.5, 22]             # middle of standard light, moist soil, 22 C
 
+start       => [6, 5, 5]                   # begin with a thriving plant: height, root depth, width
+stable      => [0.5, 1.5]                  # pass if final size stays within 0.5x to 1.5x of the start
+
 photoperiod => 16                          # hours of lamp light per day
 water_every => 2                           # a person waters every 2 days (our guess)
 
