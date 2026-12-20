@@ -1,0 +1,55 @@
+# Repulsion lab
+
+The modelling side of [repulsion-model](https://github.com/vaidas919/repulsion-model).
+
+The fundamentals repo holds the premises and the smallest unit. This lab runs models built on them and looks for proof. It runs until that proof is found.
+
+## One rule
+
+Outcomes never change the fundamentals.
+
+The fundamentals are a pinned, read-only submodule in `fundamentals/`. The lab builds on them at a fixed commit. If a run fails, the lab changes, not the premises.
+
+## Programs
+
+| Program | What it is |
+|---|---|
+| `src/life.c` | Nodes built from the unit alone, in an open world of soil, water and sun. |
+| `src/genesis.c` | One seed, fed back into itself. What stays bounded survives. |
+| `src/model.c` | The first ladybird, with hand-written rules. |
+| `web/index.html` | The ladybird in the browser. |
+| `scripts/gather_flowers.py` | Gathers open facts about real flowers into `data/facts/flowers/`. |
+
+## Run
+
+```sh
+git clone --recurse-submodules https://github.com/vaidas919/repulsion-lab
+cd repulsion-lab
+make            # build everything
+./life -r 2000  # a colony from one seed, drawn every 2000 steps
+./genesis -a    # watch the set grow from one seed
+./ladybird      # the ladybird, Ctrl-C prints the mesh
+make facts      # gather open flower facts into data/facts/
+```
+
+## Facts are markers, not parameters
+
+Facts grow as the work needs them. Each domain gets its own script and folder: flowers now, then soil, precipitation, environment and more, under `data/facts/<domain>/`. None of them needs to be complete.
+
+The flower facts come from GBIF, Wikidata (CC0) and Wikipedia (CC BY-SA), each stored with its source and licence. The models never read them. They exist so a human can check whether an outcome matches something real.
+
+`data/` stays out of git, so the CC BY-SA text does not mix with the code.
+
+## The ladybird
+
+A ladybird climbs a blade of grass with segments at different inclines.
+
+- Leg tiredness grows faster on steep segments.
+- She insists while legs are below tolerance + hunger. Above that, the legs win and she rests.
+- At the tip, the legs get sudden relief and flight unlocks. The wings take over.
+- At the flower she eats. Food is the end of suffering.
+- With nothing to relieve, pull is free. Then a new blade starts.
+
+Options for `./ladybird`: `-k` leg growth, `-t` tolerance, `-g` hunger growth, `-s` max blade angle, `-x` time speed, `-d` duration, `-f` fast, `-q` quiet.
+
+The numbers are starting guesses for the model, not measured ladybird biology.

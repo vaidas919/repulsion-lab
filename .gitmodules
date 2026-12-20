@@ -1,0 +1,3 @@
+[submodule "fundamentals"]
+	path = fundamentals
+	url = https://github.com/vaidas919/repulsion-model

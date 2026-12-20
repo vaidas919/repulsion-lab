@@ -1,0 +1,6 @@
+ladybird
+genesis
+life
+*.o
+.DS_Store
+data/
