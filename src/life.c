@@ -52,6 +52,10 @@ static double light_level = 1.0;    /* 0..1, scales the sun */
 static double water_level = 1.0;    /* 0..1, how wet the soil gets */
 static double temp = 20.0;          /* degrees C */
 static double temp_null = 20.0;     /* guessed temperature where pressure is relieved */
+
+/* indoor world: lamps on a fixed photoperiod, watering on a schedule */
+static double photoperiod = 0;      /* hours of light per 24 h; 0 = outdoor sun */
+static double water_every = 0;      /* days between waterings; 0 = random rain */
 static long   steps = 20000;
 
 static const int DX[4] = {1, -1, 0, 0}, DY[4] = {0, 0, 1, -1};
@@ -80,11 +84,13 @@ static void read_input(void) {
 
 static double light_now(long t) {
     if (ext_input) return sun * light_level;
+    if (photoperiod > 0)            /* lamps: full on, then off */
+        return fmod((double)t, day_len) < day_len * photoperiod / 24.0 ? sun * light_level : 0;
     double l = sin(2 * M_PI * t / day_len);
     return l > 0 ? l * sun * light_level : 0;
 }
 
-static void world_step(void) {
+static void world_step(long t) {
     for (int y = H - 1; y >= GROUND; y--)
         for (int x = 0; x < W; x++) {
             if (water[y][x] < water_level) water[y][x] = fmin(water_level, water[y][x] + 0.003);
@@ -93,7 +99,11 @@ static void world_step(void) {
                 water[y - 1][x] -= s; water[y][x] += s;
             }
         }
-    if (!ext_input && rnd() < 0.004) rain(1.0);
+    if (ext_input) return;
+    if (water_every > 0) {          /* a person waters on schedule */
+        long every = (long)(water_every * day_len);
+        if (every > 0 && t % every == 0) rain(1.0);
+    } else if (rnd() < 0.004) rain(1.0);
 }
 
 /* ---- the model: nodes composed of units ---- */
@@ -209,7 +219,7 @@ static void render(long t) {
 
 int main(int argc, char **argv) {
     int c, every = 0, seed = 0;
-    while ((c = getopt(argc, argv, "n:r:s:d:iqQL:W:T:N:")) != -1) {
+    while ((c = getopt(argc, argv, "n:r:s:d:iqQL:W:T:N:P:E:")) != -1) {
         switch (c) {
         case 'n': steps = atol(optarg); break;
         case 'r': every = atoi(optarg); break;
@@ -222,10 +232,13 @@ int main(int argc, char **argv) {
         case 'W': water_level = atof(optarg); break;
         case 'T': temp = atof(optarg); break;
         case 'N': temp_null = atof(optarg); break;
+        case 'P': photoperiod = atof(optarg); break;
+        case 'E': water_every = atof(optarg); break;
         default:
             fprintf(stderr,
                 "usage: %s [-n steps] [-r render_every] [-s seed] [-d day_length] [-i] [-q] [-Q]\n"
                 "          [-L light 0..1] [-W water 0..1] [-T temp C] [-N temp_null C]\n"
+                "          [-P photoperiod hours] [-E water every N days]\n"
                 "  -i  world from stdin: lines like 'sun => 0.4' or 'rain => 1'\n"
                 "  -Q  one result line only, for sweeps\n", argv[0]);
             return 1;
@@ -244,7 +257,7 @@ int main(int argc, char **argv) {
     int peak = 0;
     for (long t = 0; t < steps; t++) {
         if (ext_input) read_input();
-        world_step();
+        world_step(t);
         step(t, 0.1);
         int n, top, bot; double pw, pl;
         stats(&n, &top, &bot, &pw, &pl);

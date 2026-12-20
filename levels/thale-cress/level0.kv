@@ -1,0 +1,27 @@
+# Thale cress (Arabidopsis thaliana), level 0: indoor, three coarse world parameters.
+# Values come from a published standard growing recipe. They are test conditions,
+# not model parameters.
+#
+# Source: Purdue University, "101 Ways to (Try to) Grow Arabidopsis:
+#   Summary of Recommendations" (Eddy and Hahn, 2011)
+#   https://ag.purdue.edu/department/hla/plant_growth_facility/purdue-methods/protocol-summary-arabidopsis.html
+#   Standard production: growth chamber or light shelf, 16-hour photoperiod,
+#   100-150 umol/m2/s light, 22 C in light / 18 C dark, greenhouse only if < 26 C.
+#
+# Coarse mapping (a guess, refined at later levels):
+#   light 0..1 = share of 150 umol/m2/s (top of the standard range)
+#   temperature is constant at level 0 (the 18 C dark drop comes later)
+#   water 0..1 = how wet the soil gets; no published number, so the guess is "moist"
+# Not modelled yet: waterlogging, humidity, day/night temperature.
+
+light       => [0.33, 0.67, 0.83, 1.0]     # 50, 100, 125, 150 umol/m2/s
+water       => [0.25, 0.5, 0.75, 1.0]      # dry to soaked
+temperature => [12, 18, 22, 26, 30]        # 22 is standard; 26 and 30 are the warm limits
+temp_null   => 22
+guess       => [0.83, 0.5, 22]             # middle of standard light, moist soil, 22 C
+
+photoperiod => 16                          # hours of lamp light per day
+water_every => 2                           # a person waters every 2 days (our guess)
+
+seeds       => 8
+steps       => 50000

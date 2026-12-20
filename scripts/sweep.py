@@ -36,10 +36,10 @@ def read_level(path):
     return level
 
 
-def run(light, water, temp, temp_null, seed, steps):
+def run(light, water, temp, temp_null, seed, steps, extra=()):
     out = subprocess.run(
         [LIFE, "-Q", "-s", str(seed), "-n", str(int(steps)),
-         "-L", str(light), "-W", str(water), "-T", str(temp), "-N", str(temp_null)],
+         "-L", str(light), "-W", str(water), "-T", str(temp), "-N", str(temp_null)] + list(extra),
         capture_output=True, text=True, check=True).stdout
     m = dict(re.findall(r"(\w+)=(-?\d+)", out))
     return int(m["alive"]) == 1 and int(m["peak"]) > 1, int(m["alive"]), int(m["peak"])
@@ -54,10 +54,15 @@ def main():
     seeds, steps, tn = int(lv["seeds"]), lv["steps"], lv["temp_null"]
     guess = tuple(lv.get("guess", []))
     worlds = list(itertools.product(lv["light"], lv["water"], lv["temperature"]))
+    extra = []
+    if "photoperiod" in lv:          # indoor: lamps on a fixed day length
+        extra += ["-P", str(lv["photoperiod"])]
+    if "water_every" in lv:          # indoor: watering on a schedule
+        extra += ["-E", str(lv["water_every"])]
 
     jobs = [(w, s) for w in worlds for s in range(1, seeds + 1)]
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as ex:
-        results = list(ex.map(lambda j: run(*j[0], tn, j[1], steps), jobs))
+        results = list(ex.map(lambda j: run(*j[0], tn, j[1], steps, extra), jobs))
 
     print("%-6s %-6s %-6s  %-8s %-8s %-6s" % ("light", "water", "temp", "alive", "grew", "pass"))
     passed = 0
