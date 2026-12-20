@@ -18,6 +18,8 @@ The fundamentals are a pinned, read-only submodule in `fundamentals/`. The lab b
 | `src/genesis.c` | One seed, fed back into itself. What stays bounded survives. |
 | `src/model.c` | The first ladybird, with hand-written rules. |
 | `web/index.html` | The ladybird in the browser. |
+| `scripts/sweep.py` | Runs every world in a level file and reports which pass the fit test. |
+| `levels/level0.kv` | Level 0: three coarse world parameters (light, water, temperature) and the guessed null. |
 | `scripts/gather_flowers.py` | Gathers open facts about real flowers into `data/facts/flowers/`. |
 
 ## Run
@@ -30,7 +32,16 @@ make            # build everything
 ./genesis -a    # watch the set grow from one seed
 ./ladybird      # the ladybird, Ctrl-C prints the mesh
 make facts      # gather open flower facts into data/facts/
+make sweep      # run every world in levels/level0.kv
 ```
+
+## Levels
+
+The lab searches the constants, never the rules. It starts with the fewest, coarsest parameters: light, water in soil and temperature. For each, we guess where a flower sits at null.
+
+A world passes the fit test when, in at least half its seeds, the colony is still alive at the end and grew beyond the seed. That is premise 10: staying inside the set by its own actions.
+
+When a level passes, the next one adds a parameter or splits a coarse one into finer ones.
 
 ## Facts are markers, not parameters
 

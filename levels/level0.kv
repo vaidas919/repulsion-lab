@@ -1,0 +1,12 @@
+# Level 0: three coarse world parameters.
+# Each value is a world to run. The guess is where we think a flower sits at null.
+# Finer levels add a parameter or split a coarse one.
+
+light       => [0.2, 0.5, 1.0]    # 0..1, scales the sun
+water       => [0.2, 0.5, 1.0]    # 0..1, how wet the soil gets
+temperature => [5, 20, 35]        # degrees C
+temp_null   => 20                 # guessed temperature where pressure is relieved
+guess       => [1.0, 0.5, 20]     # light, water, temperature: guessed null for a flower
+
+seeds       => 8                  # runs per world
+steps       => 50000              # about 200 simulated days

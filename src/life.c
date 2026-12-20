@@ -1,8 +1,13 @@
 /*
  * Life, built from the unit alone.
  *
- * A node is a set of two units, one for each thing the world can relieve:
- * water (in soil) and light (in air). Nothing in here knows about plants.
+ * A node is a set of three units, one for each coarse thing in the world:
+ * water (in soil), light (in air) and temperature. Nothing in here knows
+ * about plants.
+ *
+ * Level 0 of the lab: three coarse world parameters, each with a guessed
+ * null. Near its null a parameter relieves pressure; away from it, it adds
+ * pressure. Set them with -L light, -W water, -T temperature, -N temp null.
  *
  * The node adds no rules of its own. It only composes its units:
  *   - if any unit dies, the node dies
@@ -30,7 +35,7 @@
 #define H 36
 #define SOIL 14
 #define GROUND (H - SOIL)
-#define NU 2                     /* units per node: 0 water, 1 light */
+#define NU 3                     /* units per node: 0 water, 1 light, 2 temperature */
 
 typedef struct { int alive; Unit u[NU]; } Node;
 
@@ -40,7 +45,13 @@ static const Chem CHEM = { 0.08, 0.05, 5.0 };
 static Node   node[H][W];
 static double water[H][W];
 static double sun = 1.0, day_len = 240;
-static int    ext_input = 0, quiet = 0;
+static int    ext_input = 0, quiet = 0, summary = 0;
+
+/* level 0: the coarse world, set from outside */
+static double light_level = 1.0;    /* 0..1, scales the sun */
+static double water_level = 1.0;    /* 0..1, how wet the soil gets */
+static double temp = 20.0;          /* degrees C */
+static double temp_null = 20.0;     /* guessed temperature where pressure is relieved */
 static long   steps = 20000;
 
 static const int DX[4] = {1, -1, 0, 0}, DY[4] = {0, 0, 1, -1};
@@ -52,7 +63,7 @@ static double rnd(void) { return (double)rand() / RAND_MAX; }
 static void rain(double amount) {
     for (int x = 0; x < W; x++)
         for (int y = GROUND; y < GROUND + 4; y++)
-            water[y][x] = fmin(1.0, water[y][x] + amount * 0.25);
+            water[y][x] = fmin(1.0, water[y][x] + amount * 0.25 * water_level);
 }
 
 static void read_input(void) {
@@ -68,15 +79,15 @@ static void read_input(void) {
 }
 
 static double light_now(long t) {
-    if (ext_input) return sun;
+    if (ext_input) return sun * light_level;
     double l = sin(2 * M_PI * t / day_len);
-    return l > 0 ? l * sun : 0;
+    return l > 0 ? l * sun * light_level : 0;
 }
 
 static void world_step(void) {
     for (int y = H - 1; y >= GROUND; y--)
         for (int x = 0; x < W; x++) {
-            water[y][x] = fmin(1.0, water[y][x] + 0.003);
+            if (water[y][x] < water_level) water[y][x] = fmin(water_level, water[y][x] + 0.003);
             if (y > GROUND && water[y - 1][x] > water[y][x]) {
                 double s = (water[y - 1][x] - water[y][x]) * 0.05;
                 water[y - 1][x] -= s; water[y][x] += s;
@@ -130,8 +141,15 @@ static void step(long t, double dt) {
             }
             if (light[y][x] > 0)
                 cl = -fmin(light[y][x] * 0.12 * dt * 10, unit_take_limit(&n->u[1], &CHEM));
+            /* temperature: relief near the guessed null, pressure away from it */
+            double comfort = 1.0 - fabs(temp - temp_null) / 15.0;
+            if (comfort < -1.0) comfort = -1.0;
+            double ct = comfort > 0
+                ? -fmin(comfort * 0.12 * dt * 10, unit_take_limit(&n->u[2], &CHEM))
+                : -comfort * 0.05 * dt * 10;
             unit_feel(&n->u[0], &CHEM, cw, inflow[y][x][0], dt);
             unit_feel(&n->u[1], &CHEM, cl, inflow[y][x][1], dt);
+            unit_feel(&n->u[2], &CHEM, ct, inflow[y][x][2], dt);
         }
 
     /* the node composes its units' deliberations */
@@ -191,7 +209,7 @@ static void render(long t) {
 
 int main(int argc, char **argv) {
     int c, every = 0, seed = 0;
-    while ((c = getopt(argc, argv, "n:r:s:d:iq")) != -1) {
+    while ((c = getopt(argc, argv, "n:r:s:d:iqQL:W:T:N:")) != -1) {
         switch (c) {
         case 'n': steps = atol(optarg); break;
         case 'r': every = atoi(optarg); break;
@@ -199,16 +217,23 @@ int main(int argc, char **argv) {
         case 'd': day_len = atof(optarg); break;
         case 'i': ext_input = 1; break;
         case 'q': quiet = 1; break;
+        case 'Q': quiet = summary = 1; break;
+        case 'L': light_level = atof(optarg); break;
+        case 'W': water_level = atof(optarg); break;
+        case 'T': temp = atof(optarg); break;
+        case 'N': temp_null = atof(optarg); break;
         default:
             fprintf(stderr,
-                "usage: %s [-n steps] [-r render_every] [-s seed] [-d day_length] [-i] [-q]\n"
-                "  -i  world from stdin: lines like 'sun => 0.4' or 'rain => 1'\n", argv[0]);
+                "usage: %s [-n steps] [-r render_every] [-s seed] [-d day_length] [-i] [-q] [-Q]\n"
+                "          [-L light 0..1] [-W water 0..1] [-T temp C] [-N temp_null C]\n"
+                "  -i  world from stdin: lines like 'sun => 0.4' or 'rain => 1'\n"
+                "  -Q  one result line only, for sweeps\n", argv[0]);
             return 1;
         }
     }
     srand(seed ? (unsigned)seed : 12345u);
     for (int y = GROUND; y < H; y++)
-        for (int x = 0; x < W; x++) water[y][x] = 0.4 + 0.6 * rnd();
+        for (int x = 0; x < W; x++) water[y][x] = water_level * (0.4 + 0.6 * rnd());
 
     /* one seed node at the surface, starting at null */
     Node *s = &node[GROUND][W / 2];
@@ -232,6 +257,10 @@ int main(int argc, char **argv) {
     }
     int n, top, bot; double pw, pl;
     stats(&n, &top, &bot, &pw, &pl);
+    if (summary) {
+        printf("result alive=%d nodes=%d peak=%d died_at=%ld\n", died_at < 0, n, peak, died_at);
+        return 0;
+    }
     if (died_at >= 0) printf("\nall nodes died at t %ld (peak %d nodes)\n", died_at, peak);
     else printf("\nstill alive after %ld steps: %d nodes (peak %d)\n", steps, n, peak);
     render(steps);
