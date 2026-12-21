@@ -176,6 +176,20 @@ So the bar and the L belong to the smallest scale only. These worlds are not yet
 python3 scripts/scales.py world.bin 41 0.5
 ```
 
+## 17. At the next level up, the L joins and bars keep apart
+
+Material may build material: the next level made from whole hieroglyphs, not from blocks of space. Each hieroglyph becomes one unit. Two are neighbours when they come within one empty place of each other, and neighbours form arrangements. The control keeps the same hieroglyphs in each moment, turns each at random and drops them where they touch nothing. It is run with five random seeds.
+
+In the 128-wide world, every arrangement with an L comes back more often than in any control: L with a single 3.4% (control 1.6 to 1.9%), L with a bar 5.9% (4.1 to 4.7%), two Ls 2.5% (1.6 to 1.9%). Bars keep apart: two bars 1.8% (2.1 to 2.7%), a bar with a single 0.5% (1.8 to 2.1%).
+
+The 41-wide worlds agree on one thing: two bars are rarer than chance in all of them. On the rest they differ. One world builds mostly L with bar (13.5% against about 4%), and another doesn't. Moments in a recording are not independent, so one long-lasting arrangement can count many times.
+
+So there is a sign of a next level: the L acts as the joiner, and the bar doesn't join with its own kind. The sign is clear only in the wider world and is still weak.
+
+```sh
+python3 scripts/level2.py world.bin 128 10
+```
+
 ## Withdrawn
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.
