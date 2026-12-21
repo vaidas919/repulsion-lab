@@ -23,7 +23,7 @@ S = 16
 def raster(pts):
     pts = np.array(pts, float); c = pts.mean(0); im = np.zeros((S, S), bool)
     for x, y in pts:
-        im[int(round(y - c[1])) + S // 2, int(round(x - c[0])) + S // 2] = True
+        im[int(np.floor(y - c[1] + 0.5)) + S // 2, int(np.floor(x - c[0] + 0.5)) + S // 2] = True   # floor keeps every place distinct
     return im.ravel()
 
 def turns(k):

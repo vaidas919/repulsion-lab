@@ -250,24 +250,44 @@ No long-lived hieroglyph is under pressure. In these worlds, holding and being a
 python3 scripts/translate.py 128 media/hieroglyphs-by-outcome.png world1.bin world2.bin world3.bin
 ```
 
-## 22. By shape alone, the hieroglyphs form two groups, then a few more
+## 22. By shape alone, the hieroglyphs form a few groups
 
-The 790 distinct hieroglyphs (up to 12 pieces) of three 128-wide worlds were grouped by how alike their shapes are: best overlap over every turn and mirror. Nothing was named. The group counts that hold over the widest ranges of the cut are 2, then 3, then 8.
+The 790 distinct hieroglyphs (up to 12 pieces) of three 128-wide worlds were grouped by how alike their shapes are: best overlap over every turn and mirror. Nothing was named. The first version of this outcome had a rounding error that made the single piece, the bar and the square look identical; it is corrected here and listed under Withdrawn.
 
-The two groups are full blocks (the single, the bar and the square of four, which fill their box) and everything else. Only 3 shapes form the first group, but they appear 2,788 times, nearly as often as the other 787 together (3,507).
+The clearest split is the single piece against everything else, which says little. The next count that holds over a wide range of the cut is 5 groups:
 
-At 8 groups, three carry almost everything:
+- small compact shapes of 2 to 6 pieces: only 8 kinds (the bar of two, the L and bar of three, the T, the square, the line of four, and two crosses), seen 2,479 times. All are short-lived: a typical life of 2 to 5 units.
+- open shapes of 4 to 12 pieces: 757 kinds, seen 2,325 times. This group holds the long-lived ones, the S and the L of four among them.
+- the single piece: seen 1,465 times
+- two small groups of rare long or crossed shapes (18 and 6 kinds)
 
-- the open shapes of 5 to 12 pieces: 692 kinds, seen 1,636 times
-- the small straight and bent shapes of 3 to 6 pieces, such as the bar of three and the L: only 8 kinds, but seen 1,605 times
-- branched shapes of 4 to 12 pieces: 75 kinds, seen 252 times
-
-The other groups hold a few rare long or crossed shapes. So the hieroglyphs do not fall into many clear kinds. There are a few frequent forms and a broad continuum of rare ones.
+Of the Tetris shapes, the T, the square and the line fall in the first group, and the S and the L in the second, with the shapes that hold.
 
 ```sh
 python3 scripts/groups.py 128 world1.bin world2.bin world3.bin
 ```
 
+## 23. Other worlds translate into ours
+
+Each hieroglyph written by four other worlds was matched to the closest one in our table of 790 (`media/hieroglyphs.csv`), by best overlap over every turn and mirror. The other worlds had strong void, weak void with much noise, an edge, and sensing across the gap. Only hieroglyphs of up to 12 pieces are read, so the table cannot fail to hold something close.
+
+83 to 100% of what each world writes is a hieroglyph we already have, and the rest is close (overlap 0.7 or more). Nothing was left untranslated. What changes is the mix:
+
+- ours: group 1 41%, group 2 33%, the single 26%
+- with an edge, or with sensing: almost the same mix
+- weak void, much noise: open shapes rise to 55%
+- strong void: 748 hieroglyphs of only 11 kinds, 77% single pieces. Here the single piece holds: a median life of about 690 units, and most are still alive when the run ends. With void on all four sides, a lone piece gets enough relief never to divide.
+
+This translation is ours, not theirs. It reads every world as shapes on a grid, because that is how we represent our own. Another world may carry its meaning in something we do not read at all, such as pressure, timing or a colour of its own, and its shapes need not mean what ours do. So "the same" here means the same in our representation, nothing more.
+
+The sheet `media/other-worlds-translated.png` shows each world's most frequent hieroglyphs above their closest match in ours, and the video `media/four-worlds-translated.mp4` shows four of the worlds side by side, every hieroglyph coloured by its translation.
+
+```sh
+python3 scripts/translate_worlds.py 128 media/hieroglyphs.csv sheet.png "name=world.bin" ...
+```
+
 ## Withdrawn
+
+- **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.

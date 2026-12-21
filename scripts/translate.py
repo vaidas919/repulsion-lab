@@ -71,6 +71,8 @@ def follow(path, N, out):
                 end = "joined" if any(s > len(cells) for s in sizes) else "split"
             out[kd].append((float(np.median(ps)), t - born, end))
         live = new
+    for cells, kd, born, ps in live.values():          # still alive at the end: counted, life so far
+        out[kd].append((float(np.median(ps)), t - born, "alive"))
 
 def draw_glyph(ctx, kind, cx, cy, size, col):
     w = max(x for x, _ in kind) + 1; h = max(y for _, y in kind) + 1
