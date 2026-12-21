@@ -100,6 +100,18 @@ Inside one set, parts share relief and nobody pays. Between sets, one's relief i
 ./compose sets/sets.kv sets/worlds/three-together.kv
 ```
 
+## 12. A shape: the smallest stable set a world makes
+
+A quiet closed world grows from one seed into six pieces of material by t 9, then never changes again. It was checked to t 20,000, with every piece near null. Made into triangles, it is one solid shape of 52 triangles.
+
+```sh
+./kaleido -s 6 -t 60 -e 2 -f shape.bin
+python3 scripts/shape.py export shape.bin shape
+python3 scripts/shape.py video shape.bin shape.mp4
+```
+
+The shape is in `media/shape.obj` and `media/shape.stl`, and the video is `media/a-shape-that-holds.mp4`.
+
 ## Withdrawn
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.
