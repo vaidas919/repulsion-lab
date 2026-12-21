@@ -133,6 +133,17 @@ Note: the edge of the world counting as void is part of the setup, and it is wha
 python3 scripts/census.py universe.bin
 ```
 
+## 14. Without an edge, nothing survives
+
+The same fluctuating universe, but the world wraps around on itself: no edge, no corners. In three seeds, 60 to 71 hieroglyphs coexist at the peak and 321 to 369 appear in all, then everything is inert by t 500. Nothing survives.
+
+So the corner hieroglyphs of outcome 13 were held by the edge. Once inert material fills a world without edges, no void is left: nothing gets relief, and the void cannot fluctuate into new material.
+
+```sh
+./kaleido -s 1 -t 3000 -v 0.07 -z 0.02 -g 0.5 -w -e 50 -f wrapped.bin
+python3 scripts/census.py wrapped.bin
+```
+
 ## Withdrawn
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.

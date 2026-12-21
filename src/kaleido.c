@@ -28,6 +28,7 @@
  * Usage: ./kaleido [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file]
  *   -f  record every frame's numbers to a file (float32: time, then one value per place)
  *   -g  the void fluctuates: chance per unit time that a piece of material appears in an empty place
+ *   -w  the world wraps around on itself: no edge and no corners to lean on
  *   -n  no whole: the top node is empty (the string does not affect itself)
  *   -c  how readily the whole exchanges with each part (default 0.02)
  */
@@ -43,6 +44,7 @@
 #define BOUND 50.0
 static double VOID_RELIEF = 0.04;   /* share of pressure handed into the void per empty side, per unit time */
 static double NOISE = 0.02;         /* size of the random push each step */
+static int    WRAP = 0;            /* -w: the world wraps around on itself: no edge, no corners */
 static double SPONTANEOUS = 0;      /* -g: chance per unit time that the void itself fluctuates into a piece of material */
 static double DECAY = 1e12;         /* time inert material takes to dissolve: far beyond any run.
                                        Material outlasts the activity that made it. */
@@ -103,7 +105,7 @@ int main(int argc, char **argv) {
     int c, seed = 1, animate = 0, every = 50;
     FILE *rec = NULL;          /* -f: record the numbers of every frame (no pictures: only values) */
     double tmax = 2000;
-    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:")) != -1) {
+    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:w")) != -1) {
         if (c == 'n') whole = 0;
         else if (c == 'c') whole_conduct = atof(optarg);
         else if (c == 's') seed = atoi(optarg);
@@ -114,8 +116,9 @@ int main(int argc, char **argv) {
         else if (c == 'z') NOISE = atof(optarg);
         else if (c == 'D') DECAY = atof(optarg);
         else if (c == 'g') SPONTANEOUS = atof(optarg);
+        else if (c == 'w') WRAP = 1;
         else if (c == 'f') rec = fopen(optarg, "wb");
-        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation]\n", argv[0]); return 1; }
+        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w]\n", argv[0]); return 1; }
     }
     srand((unsigned)seed);
     world = node_new("world", NULL);
@@ -144,8 +147,9 @@ int main(int argc, char **argv) {
             for (int x = 0; x < N; x++) {
                 Node *n = at[y][x];
                 if (!n || !n->alive) continue;
-                if (x + 1 < N && at[y][x + 1] && at[y][x + 1]->alive) node_link(n, at[y][x + 1]);
-                if (y + 1 < N && at[y + 1][x] && at[y + 1][x]->alive) node_link(n, at[y + 1][x]);
+                int xr = WRAP ? (x + 1) % N : x + 1, yd = WRAP ? (y + 1) % N : y + 1;
+                if (xr < N && xr != x && at[y][xr] && at[y][xr]->alive) node_link(n, at[y][xr]);
+                if (yd < N && yd != y && at[yd][x] && at[yd][x]->alive) node_link(n, at[yd][x]);
             }
         /* the void and the randomness: contact for every piece of material */
         for (int y = 0; y < N; y++)
@@ -155,6 +159,7 @@ int main(int argc, char **argv) {
                 int empty = 0;
                 for (int d = 0; d < 4; d++) {
                     int nx = x + DX[d], ny = y + DY[d];
+                    if (WRAP) { nx = (nx + N) % N; ny = (ny + N) % N; }
                     empty += nx < 0 || ny < 0 || nx >= N || ny >= N || is_void(nx, ny);   /* inert material is not void */
                 }
                 n->contact[0] += -fmin(empty * VOID_RELIEF * n->u[0].p * dt, unit_take_limit(&n->u[0], &CHEM));
@@ -177,6 +182,7 @@ int main(int argc, char **argv) {
                 Node *n = at[y][x];
                 if (!n || !n->alive || node_problem(n, &CHEM) < 0 || rnd() >= 0.3 * dt) continue;
                 int d = rand() % 4, nx = x + DX[d], ny = y + DY[d];
+                if (WRAP) { nx = (nx + N) % N; ny = (ny + N) % N; }
                 if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
                 if (!is_void(nx, ny)) continue;          /* only the void can take new material */
                 double half = n->u[0].p / 2;
