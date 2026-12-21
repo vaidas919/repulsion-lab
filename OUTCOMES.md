@@ -298,6 +298,18 @@ In the noisy world, at about 0:18 to 0:20 of the video (t about 1080 to 1170), t
 python3 scripts/render_kaleidoscope.py full 128 media/hieroglyphs.csv media/four-worlds-kaleidoscope.mp4 "ours=a.bin" "with an edge=b.bin" ...
 ```
 
+## 25. A world does not need immediate genesis
+
+In the noisy world of outcome 24 (void 0.03, noise 0.2, edgeless, material lasting about 1,000), the first world grew from the one seed placed at the start. It filled all 16,384 places by about t 200 and was fully inert by t 250. Then nothing happened for about 900 units of time: a world full of material with no void left, so nothing could form.
+
+Around t 1,140 the oldest material began to dissolve. The void flickered a piece into the openings, and a second world grew there. No seed was placed for it, and nothing set when it would start. It came from the previous world's ending, after a long stretch of nothing, and burned out again by about t 1,400.
+
+So genesis is not a single event at the beginning. A world can arise late, out of what an earlier one leaves behind. When it comes is set by how long the old material lasts, not by a start.
+
+```sh
+./kaleido -s 5 -t 1500 -v 0.03 -z 0.2 -g 0.5 -w -D 1000 -e 10 -f noisy.bin   # N set to 128
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.
