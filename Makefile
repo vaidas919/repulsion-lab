@@ -52,3 +52,9 @@ kaleido: src/kaleido.c $(ENG)
 
 nest: src/nest.c $(ENG)
 	$(CC) $(CFLAGS) -I$(F) -o $@ src/nest.c src/engine.c $(F)/unit.c $(LDLIBS)
+
+unitbeat: src/unitbeat.c $(F)/unit.c $(F)/unit.h
+	$(CC) $(CFLAGS) -I$(F) -o $@ src/unitbeat.c $(F)/unit.c $(LDLIBS)
+
+blocked: src/blocked.c $(F)/unit.c $(F)/unit.h
+	$(CC) $(CFLAGS) -I$(F) -o $@ src/blocked.c $(F)/unit.c $(LDLIBS)

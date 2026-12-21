@@ -383,6 +383,85 @@ So inflection shows clearly when energy is taken from a growing world, and is lo
 ./kaleido -s 2 -t 1000 -v 0.07 -z 0.02 -g 0.5 -w -D 1000 -X 800 -e 10 -f drained.bin   # N set to 128; compare with the same run without -X
 ```
 
+## 31. Nested wholes, as built, do not carry a beat that falls with distance
+
+To give influence a distance, the one whole was replaced by wholes inside wholes (`-H`): the world holds four quarters, each holds four smaller parts, down to blocks of 2 by 2 places. Every piece hangs from its smallest block, and tension passes between levels one step at a time. Each level is a whole like the one before: no tension of its own.
+
+The shared beat between stable hieroglyphs (as in outcome 27), measured by distance, against the one flat whole with the same settings:
+
+- flat whole, ordinary passing (conduct 0.02): about +0.01 to +0.05, a little stronger near than far
+- flat whole, full passing (conduct 1): about +0.47 at every distance. The whole then sets one beat for everything.
+- nested wholes, at conduct 0.02, 0.3 and 1: about +0.002 at every distance, close to the control
+
+So nesting as built does not make the beat fall off with distance. It removes the shared beat. Each small block holds only the tension of its few pieces, so there is no common beat for the levels to carry. A beat that weakens and slows with distance needs something these nested wholes do not have. The levels were not tuned to force one.
+
+```sh
+./kaleido -s 2 -t 1500 -v 0.07 -z 0.02 -g 0.5 -w -D 1000 -H -c 1 -e 10 -f nested.bin   # N set to 128
+python3 scripts/metronomes.py nested.bin 128
+```
+
+## 32. One unit alone has the same beat
+
+A single unit from the fundamentals, with no world around it (`src/unitbeat.c`): relief from 2, 3 or 4 empty sides, the same small random push as the worlds, and a steady inflow of 0 to 0.01. Its pressure is read once per unit of time, as the worlds are, and measured as in outcome 29. Three seeds each.
+
+- With one empty side, the unit's own growth outruns its relief and it escapes. A lone unit needs at least two empty sides to live.
+- The more it needs, the slower it beats: rank correlation of need and frequency -0.51.
+- Each wave returns more (+0.99) and rises more slowly (+0.97). The fall lengthens less clearly (+0.38).
+
+So frequency set by need is not something only worlds produce: the fundamentals' unit has it alone. One honest limit: at null, a unit peaks about once every three moments, which is what pure randomness sampled at even steps gives. At null the beat is the push itself. It is the unit's own rule, growth against relief, that bends that beat slower as need rises.
+
+```sh
+./unitbeat 3 0.01 1 5000 > beat.txt     # sides, inflow, seed, time
+```
+
+## 33. Need held back is stored, and released all at once
+
+A single unit lives with relief from 3 empty sides (`src/blocked.c`). At t 100 its relief is blocked for a set time, then the block is lifted.
+
+| held for | need stored | burst (work back to null in the next 30 units) | time to settle near null |
+|---|---|---|---|
+| 0 | 0.0005 | 0.08 | 0 |
+| 10 | 0.058 | 0.12 | 3 |
+| 20 | 0.19 | 0.23 | 9 |
+| 30 | 0.48 | 0.52 | 15 |
+| 40 | 1.12 | 1.15 | 21 |
+| 50 | 2.54 | 2.56 | 28 |
+| 58 | 4.88 | 4.87 | 32 |
+| 60 or more | broke while held | | |
+
+- The stored need doubles about every 9 units held. That is the fundamentals' exponential growth, so its shape is expected. What the run adds is the rest.
+- On release, nearly all of it comes back as work at once: the burst matches what was stored.
+- Settling takes longer the longer it was held, about 0.6 units of settling per unit held.
+- Held past about 59 units, the unit breaks before the block is lifted.
+
+When relief is only partly withheld (one empty side instead of three, an agent telling it "not there yet"), the unit never settles and never shows a sudden change. Its pressure creeps: about 0.2 a quarter of the way through its life, 0.6 at half, 1.7 at three quarters, 4 just before the end. Then it breaks, after about 400 to 440 units in three seeds. From outside, nothing looks wrong until the end.
+
+```sh
+./blocked 40 1        # held for, seed
+./unitbeat 1 0 1 5000 # one empty side: partial relief
+```
+
+## 34. At equal need, shape barely changes the beat
+
+Stable hieroglyphs from three 128-wide worlds were sorted into four equal bands by need, and within each band the most common shapes were compared (median frequency, waves per unit time).
+
+- Lowest need: the bar of two, the L and bar of three and the common fours all beat at 0.328 to 0.331. Shape makes no difference.
+- Middle bands: still within about 0.01 of each other.
+- Higher need: larger shapes (fours and fives) beat a little slower, 0.305 to 0.309, against about 0.32 for the bar of two and the bar of three.
+
+So need, not form, sets the beat. The small difference at higher need follows size, and may come from size itself, since a larger shape's beat is the average of more pieces, rather than from its form.
+
+## 35. The beat lives at the scale of the flux
+
+The lone unit of outcome 32 was read at every step (0.1 units of time) instead of once per unit, to see its waves' attack and decay properly.
+
+- The waves stay about 1.5 to 2 readings long at this finer reading too: attack and decay of about 0.15 to 0.2 units of time, and about 2.5 to 3.2 waves per unit of time. The beat is as fast as the flux that reaches the unit every step.
+- Need still shapes it, as before: frequency falls from 3.16 to 2.51 waves per unit of time as need rises, and attack and decay lengthen from about 0.15 to 0.2.
+
+So under natural conditions every unit beats, and its need sets how: how often it turns, how quickly it rises, how long it takes to settle, how much each turn returns.
+
+A unit with no flux at all was also run, and it settles at one pressure without vibrating. That is not a natural condition: null is never null (premise 13), so it says nothing about the model. It only confirms that the beat is the flux, carried by each unit according to its need.
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.

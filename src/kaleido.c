@@ -31,6 +31,8 @@
  *   -w  the world wraps around on itself: no edge and no corners to lean on
  *   -r  every piece of material senses pieces across one empty place, and hands pressure to the one at rest
  *   -X  at the given time, take the energy out of a square patch where pressure is highest (its pieces drop to null)
+ *   -H  nested wholes: the world holds four quarters, each holds four smaller parts, and so on down to
+ *       blocks of 2 by 2 places; tension travels between them one level at a time
  *   -Q  one world of four regions, each with the settings of one earlier world, all sharing their borders
  *   -d  each time the world forms again, it does so as another set: void and noise take a small random step
  *   -n  no whole: the top node is empty (the string does not affect itself)
@@ -52,6 +54,9 @@ static int    WRAP = 0;            /* -w: the world wraps around on itself: no e
 static double SPONTANEOUS = 0;
 static double SENSE = 0;            /* -r: material senses material across one empty place; pressure goes to the one at rest */
 static double DRIFT = 0;
+static int    NESTED = 0;          /* -H: wholes inside wholes, from the world down to blocks of 2 by 2, in place of one whole */
+static Node  *block[16][256 * 256 / 4];   /* the wholes at each level, by level and block */
+static int    nlevels = 0;
 static double DRAIN_AT = -1;        /* -X: at this time, energy is taken out of a patch: its pieces drop to null */
 static int    QUAD = 0;            /* -Q: one world, four regions with other settings, sharing their borders */
 static double VR[N][N], NZ[N][N];   /* void relief and noise, place by place */
@@ -81,9 +86,15 @@ static const Chem WHOLE = { 0.0, 0.05, INFINITY };    /* the whole: no tension o
 static double rnd(void) { return (double)rand() / RAND_MAX; }
 static const int DX[4] = {1, -1, 0, 0}, DY[4] = {0, 0, 1, -1};
 
+static Node *holder(int x, int y) {               /* the whole a piece hangs from: the world, or its smallest block */
+    if (!NESTED || nlevels == 0) return world;
+    int side = N >> nlevels;                      /* the finest level's block size */
+    return block[nlevels - 1][(y / side) * (N / side) + x / side];
+}
+
 static Node *make(int x, int y, double p) {
     char k[16]; snprintf(k, sizeof k, "m_%d_%d", x, y);
-    Node *n = node_new(k, world);
+    Node *n = node_new(k, holder(x, y));
     node_unit(n, &CHEM, "p", p);
     at[y][x] = n;
     return n;
@@ -125,7 +136,7 @@ int main(int argc, char **argv) {
     int c, seed = 1, animate = 0, every = 50;
     FILE *rec = NULL;          /* -f: record the numbers of every frame (no pictures: only values) */
     double tmax = 2000;
-    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:wd:r:QX:")) != -1) {
+    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:wd:r:QX:H")) != -1) {
         if (c == 'n') whole = 0;
         else if (c == 'c') whole_conduct = atof(optarg);
         else if (c == 's') seed = atoi(optarg);
@@ -141,8 +152,9 @@ int main(int argc, char **argv) {
         else if (c == 'r') SENSE = atof(optarg);
         else if (c == 'Q') { QUAD = 1; WRAP = 1; }
         else if (c == 'X') DRAIN_AT = atof(optarg);
+        else if (c == 'H') NESTED = 1;
         else if (c == 'f') rec = fopen(optarg, "wb");
-        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w] [-d drift] [-r sense] [-Q] [-X time]\n", argv[0]); return 1; }
+        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w] [-d drift] [-r sense] [-Q] [-X time] [-H]\n", argv[0]); return 1; }
     }
     srand((unsigned)seed);
     for (int y = 0; y < N; y++)
@@ -158,6 +170,22 @@ int main(int argc, char **argv) {
         world->chem = &WHOLE;
         world->conduct = whole_conduct;
         node_unit(world, &WHOLE, "p", WHOLE.base);
+    }
+    if (NESTED && whole) {                             /* wholes inside wholes, each like the one whole: no tension of its own */
+        Node **prev = &world; int nprev = 1;
+        for (int side = N / 2; side >= 2 && nlevels < 16; side /= 2, nlevels++) {
+            int per = N / side;
+            for (int by = 0; by < per; by++)
+                for (int bx = 0; bx < per; bx++) {
+                    int up = (by / 2) * (per / 2) + bx / 2;
+                    char k[24]; snprintf(k, sizeof k, "w%d_%d_%d", nlevels, bx, by);
+                    Node *b = node_new(k, prev[nprev == 1 ? 0 : up]);
+                    b->chem = &WHOLE; b->conduct = whole_conduct;
+                    node_unit(b, &WHOLE, "p", WHOLE.base);
+                    block[nlevels][by * per + bx] = b;
+                }
+            prev = block[nlevels]; nprev = per * per;
+        }
     }
     for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) dead_since[y][x] = -1;
     make(C, C, 0.5);                                   /* one seed */

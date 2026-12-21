@@ -84,11 +84,11 @@ if __name__ == "__main__":
             if r is None:
                 continue
             c = together(a, b, rnd.randrange(5, LIFE))
-            band = "near (under 4 places)" if dist < 4 else "close (4 to 10)" if dist < 10 else "far (over 10)"
+            band = "near (under 4 places)" if dist < 4 else "close (4 to 10)" if dist < 10 else "mid (10 to 24)" if dist < 24 else "far (over 24)"
             key = (band, "same hieroglyph" if a["kind"] == b["kind"] else "different")
             rows[key][0].append(r); rows[key][1].append(c if c is not None else 0.0)
     print("\nhow much pairs move together (correlation of their beats' changes; 0 = not at all):")
-    for band in ("near (under 4 places)", "close (4 to 10)", "far (over 10)"):
+    for band in ("near (under 4 places)", "close (4 to 10)", "mid (10 to 24)", "far (over 24)"):
         for same in ("same hieroglyph", "different"):
             r, c = rows[(band, same)]
             if r:
