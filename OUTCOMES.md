@@ -543,6 +543,23 @@ What is still missing for G is a reach that falls with distance and is not cut o
 ./field 0.085 1 0 3000 > nowhole.txt    # the whole cut off
 ```
 
+## 40. The recursion goes all the way, and everything acts at once
+
+The near-balance sheet of outcome 39 (leak 0.085, the whole in place), but now the material breaks at 5, as in every world.
+
+- The mass breaks first: 9 pieces by t 15. A few more near it by t 440.
+- Then nothing breaks for over 1,200 units, while the whole keeps gathering and giving back.
+- At t 1,699, all 10,192 remaining pieces break in the same step.
+
+With the whole cut off (conduct 0), only the mass and a few pieces beside it break, by t 95, and the rest of the sheet lives untouched to the end.
+
+The pieces break together because the recursion has made them equal: the whole gives the same gathered tension to every part, so every part reaches its breaking point in the same moment. What the whole folded in without loss does not come out piece by piece. It acts on everything at once.
+
+```sh
+./field 0.085 1 0.02 4000 5 > /dev/null   # leak, inflow, the whole's conduct, time, breaking point; breaks are reported
+./field 0.085 1 0 4000 5 > /dev/null      # the whole cut off
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.
