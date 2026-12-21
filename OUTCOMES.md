@@ -250,6 +250,24 @@ No long-lived hieroglyph is under pressure. In these worlds, holding and being a
 python3 scripts/translate.py 128 media/hieroglyphs-by-outcome.png world1.bin world2.bin world3.bin
 ```
 
+## 22. By shape alone, the hieroglyphs form two groups, then a few more
+
+The 790 distinct hieroglyphs (up to 12 pieces) of three 128-wide worlds were grouped by how alike their shapes are: best overlap over every turn and mirror. Nothing was named. The group counts that hold over the widest ranges of the cut are 2, then 3, then 8.
+
+The two groups are full blocks (the single, the bar and the square of four, which fill their box) and everything else. Only 3 shapes form the first group, but they appear 2,788 times, nearly as often as the other 787 together (3,507).
+
+At 8 groups, three carry almost everything:
+
+- the open shapes of 5 to 12 pieces: 692 kinds, seen 1,636 times
+- the small straight and bent shapes of 3 to 6 pieces, such as the bar of three and the L: only 8 kinds, but seen 1,605 times
+- branched shapes of 4 to 12 pieces: 75 kinds, seen 252 times
+
+The other groups hold a few rare long or crossed shapes. So the hieroglyphs do not fall into many clear kinds. There are a few frequent forms and a broad continuum of rare ones.
+
+```sh
+python3 scripts/groups.py 128 world1.bin world2.bin world3.bin
+```
+
 ## Withdrawn
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.
