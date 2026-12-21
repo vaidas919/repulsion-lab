@@ -179,31 +179,41 @@ static void step(long t, double dt) {
             unit_feel(&n->u[2], &CHEM, ct, inflow[y][x][2], dt);
         }
 
-    /* the node composes its units' deliberations */
+    /* the node composes its units' deliberations; growth is movement, so it
+       answers a problem (premise 14): grow toward where that problem is relieved */
     for (int y = 0; y < H; y++)
         for (int x = 0; x < W; x++) {
             Node *n = &node[y][x];
             if (!n->alive) continue;
-            int pull = 1, dead = 0;
+            int dead = 0, worst = -1;
+            double most = CHEM.base * 1.5;          /* null's near band: below it, solved */
             for (int k = 0; k < NU; k++) {
-                Act a = unit_decide(&n->u[k], &CHEM, 0);   /* nodes cannot move */
-                if (a == U_DEAD) dead = 1;
-                if (a != U_PULL) pull = 0;
+                if (unit_decide(&n->u[k], &CHEM, 0) == U_DEAD) dead = 1;
+                if (n->u[k].p > most) { most = n->u[k].p; worst = k; }
             }
             if (dead) {
                 n->alive = 0;
                 if (y >= GROUND) water[y][x] = fmin(1.0, water[y][x] + 0.3);
                 continue;
             }
-            if (pull && rnd() < 0.4 * dt) {
-                int d = rand() % 4, nx = x + DX[d], ny = y + DY[d];
+            if (worst < 0 || worst == 2 || rnd() >= 0.4 * dt) continue;   /* solved, or nowhere to move for temperature */
+            /* sense the touching cells: where would this problem be relieved more than here? */
+            #define RELIEF(yy, xx) (worst == 0 ? ((yy) >= GROUND ? water[(yy)][(xx)] : 0) : light[(yy)][(xx)])
+            double here = RELIEF(y, x), best = here;
+            int bx = -1, by = -1;
+            for (int d = 0; d < 4; d++) {
+                int nx = x + DX[d], ny = y + DY[d];
                 if (nx < 0 || ny < 0 || nx >= W || ny >= H || node[ny][nx].alive) continue;
-                Node *m = &node[ny][nx];
-                m->alive = 1;
-                for (int k = 0; k < NU; k++) {
-                    unit_init(&m->u[k], &CHEM, n->u[k].p);
-                    unit_spend(&n->u[k], 0.15);              /* growing costs pressure */
-                }
+                double r = RELIEF(ny, nx);
+                if (r > best) { best = r; bx = nx; by = ny; }
+            }
+            #undef RELIEF
+            if (bx < 0) continue;                   /* no better place to reach */
+            Node *m = &node[by][bx];
+            m->alive = 1;
+            for (int k = 0; k < NU; k++) {
+                unit_init(&m->u[k], &CHEM, n->u[k].p);
+                unit_spend(&n->u[k], 0.15);         /* growing costs pressure */
             }
         }
 }

@@ -112,8 +112,16 @@ int node_refuses(Node *n) {
 int node_pull_free(const Node *n, const Chem *c) {
     if (!n->alive) return 0;
     for (int i = 0; i < n->nu; i++)
-        if (unit_decide(&n->u[i], c, 0) != U_PULL) return 0;
+        if (!unit_pull(&n->u[i], c)) return 0;   /* null's tension low in every unit */
     return 1;
+}
+
+int node_problem(const Node *n, const Chem *c) {
+    int worst = -1;
+    double most = c->base * 1.5;            /* the same near-null band as the unit */
+    for (int i = 0; n->alive && i < n->nu; i++)
+        if (n->u[i].p > most) { most = n->u[i].p; worst = i; }
+    return worst;
 }
 
 void node_print(const Node *n, int indent) {

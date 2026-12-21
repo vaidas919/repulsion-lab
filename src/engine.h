@@ -50,8 +50,12 @@ void   engine_step(Node *root, const Chem *c, double dt);
 /* Insisting: does any child of n refuse n's current action? Updates refusal state. */
 int    node_refuses(Node *n);
 
-/* Pull: every unit of n is at null with nothing flowing in. The world says what pull does. */
+/* Pull: null's tension is low in every unit of n (fundamentals premise 13). The world says what pull does. */
 int    node_pull_free(const Node *n, const Chem *c);
+
+/* The problem a node is moving to end (premise 14): the unit with the most
+   tension, if any unit is above null's near band; -1 when solved. */
+int    node_problem(const Node *n, const Chem *c);
 
 /* Print a node and its subtree as key => value. */
 void   node_print(const Node *n, int indent);

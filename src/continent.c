@@ -125,15 +125,26 @@ int main(int argc, char **argv) {
                 n->contact[1] += relief_or_pressure(&n->u[1], temp[y][x], TEMP_NULL, TEMP_W, dt);
             }
         engine_step(root, &CHEM, dt);
-        /* pull: a cell with nothing to relieve may grow into a dead neighbour */
+        /* growth is movement, so it answers a problem (premise 14): a cell under
+           tension spreads into a dead neighbour where that problem is relieved more */
         for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++) {
                 Node *n = cell[y][x];
-                if (!n || !node_pull_free(n, &CHEM) || rand() % 100) continue;
+                int k = n ? node_problem(n, &CHEM) : -1;
+                if (k < 0 || rand() % 100) continue;
+                #define COMFORT(yy, xx) (k == 0 ? 1.0 - fabs(soil[(yy)][(xx)] - WATER_NULL) / WATER_W \
+                                                : 1.0 - fabs(temp[(yy)][(xx)] - TEMP_NULL) / TEMP_W)
                 static const int DX[4] = {1, -1, 0, 0}, DY[4] = {0, 0, 1, -1};
-                int d = rand() % 4, nx = x + DX[d], ny = y + DY[d];
-                if (nx < 0 || ny < 0 || nx >= W || ny >= H || !cell[ny][nx] || cell[ny][nx]->alive) continue;
-                Node *m = cell[ny][nx];
+                double best = COMFORT(y, x);
+                int bx = -1, by = -1;
+                for (int d = 0; d < 4; d++) {
+                    int nx = x + DX[d], ny = y + DY[d];
+                    if (nx < 0 || ny < 0 || nx >= W || ny >= H || !cell[ny][nx] || cell[ny][nx]->alive) continue;
+                    if (COMFORT(ny, nx) > best) { best = COMFORT(ny, nx); bx = nx; by = ny; }
+                }
+                #undef COMFORT
+                if (bx < 0) continue;
+                Node *m = cell[by][bx];
                 m->alive = 1;
                 for (int i = 0; i < m->nu; i++) unit_init(&m->u[i], &CHEM, n->u[i].p);
                 for (int i = 0; i < n->nu; i++) unit_spend(&n->u[i], 0.15);
@@ -171,6 +182,6 @@ int main(int argc, char **argv) {
             printf("  %3.0f%%", total[r][q] ? 100.0 * alive[r][q] / total[r][q] : 0);
         printf("\n");
     }
-    printf("\nregrowth events (pull): %ld\n", grown);
+    printf("\ngrowth toward relief (premise 14): %ld\n", grown);
     return 0;
 }

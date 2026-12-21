@@ -7,3 +7,4 @@ null
 *.o
 .DS_Store
 data/
+robot
