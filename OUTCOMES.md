@@ -339,6 +339,36 @@ So a stable hieroglyph has a beat. Near ones fall into step when there is a way 
 python3 scripts/metronomes.py world.bin 128
 ```
 
+## 28. Power: the region doing the most return work sets the beat
+
+A wave is a piece's pressure rising away from null and coming back. Its energy is the pressure given up on the way back. A region's power is the sum of that return work over all its pieces, per unit of time. In the four-region world of outcome 26, the power of each region was measured over time, and each pair compared at time lags up to 200 units.
+
+Two seeds agree:
+
+- weak void, much noise: 34 to 35% of all power, and its power leads the others by about 50 to 80 units
+- as ours, and with an edge: about 25% each, keeping time with each other (within about 20 units)
+- strong void: 15 to 16%, and it follows everyone, by about 120 to 200 units
+
+The order of power is the order of leading. The region that returns the most towards null sets the beat for its neighbours.
+
+```sh
+python3 scripts/power.py quad.bin 256
+```
+
+## 29. Flux: each shape's frequency follows its need of null
+
+For every hieroglyph that holds for at least 60 units: its need (how far its pressure sits above null on average), its frequency (waves per unit time), the work each wave returns, and each wave's attack (time to rise) and decay (time to fall back). Three worlds agree closely (ours, with an edge, with sensing):
+
+- need and frequency: rank correlation -0.67 to -0.72. Shapes right at null beat fastest.
+- need and work per wave: +0.48 to +0.60. Shapes that need more beat slower, but each wave returns more.
+- need and attack: about +0.48; need and decay: +0.55 to +0.59. Waves of shapes that need more rise and fall more slowly, and the fall lengthens most.
+
+So each stable shape has its own vibration between pull and null, and its need sets it: how often the world asks it to move, how quickly, and how long it takes to settle. One caution: the waves are only about 1.5 recorded moments long, so the attack and decay are at the edge of what this recording can resolve. A finer recording would show their shape better.
+
+```sh
+python3 scripts/flux.py world.bin 128
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.
