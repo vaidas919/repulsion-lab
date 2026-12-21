@@ -60,6 +60,11 @@ static double water_every = 0;      /* days between waterings; 0 = random rain *
 /* starting state: a seed, or a thriving plant placed as a test condition.
    The rules never see this shape; it is only where the run begins. */
 static int start_h = 0, start_d = 0, start_w = 0;  /* height, depth, width; 0 = seed */
+
+/* coarse level: soil humidity is a constant condition, not a stock roots drain */
+static int    coarse = 0;
+static double air = -1;             /* air humidity 0..1; -1 = not modelled */
+static double air_null = 0.65;      /* guessed air humidity where it adds no pressure */
 static long   steps = 20000;
 
 static const int DX[4] = {1, -1, 0, 0}, DY[4] = {0, 0, 1, -1};
@@ -95,6 +100,11 @@ static double light_now(long t) {
 }
 
 static void world_step(long t) {
+    if (coarse) {                   /* conditions hold steady: soil stays at its humidity */
+        for (int y = GROUND; y < H; y++)
+            for (int x = 0; x < W; x++) water[y][x] = water_level;
+        return;
+    }
     for (int y = H - 1; y >= GROUND; y--)
         for (int x = 0; x < W; x++) {
             if (water[y][x] < water_level) water[y][x] = fmin(water_level, water[y][x] + 0.003);
@@ -150,7 +160,7 @@ static void step(long t, double dt) {
             double cw = 0, cl = 0;
             if (y >= GROUND) {
                 double take = fmin(fmin(water[y][x], 0.06 * dt * 10), unit_take_limit(&n->u[0], &CHEM) / 2.0);
-                water[y][x] -= take;
+                if (!coarse) water[y][x] -= take;
                 cw = -take * 2.0;
             }
             if (light[y][x] > 0)
@@ -161,6 +171,9 @@ static void step(long t, double dt) {
             double ct = comfort > 0
                 ? -fmin(comfort * 0.12 * dt * 10, unit_take_limit(&n->u[2], &CHEM))
                 : -comfort * 0.05 * dt * 10;
+            /* dry air pulls water from everything above ground */
+            if (air >= 0 && y < GROUND && air < air_null)
+                cw += (air_null - air) * 0.04 * dt * 10;
             unit_feel(&n->u[0], &CHEM, cw, inflow[y][x][0], dt);
             unit_feel(&n->u[1], &CHEM, cl, inflow[y][x][1], dt);
             unit_feel(&n->u[2], &CHEM, ct, inflow[y][x][2], dt);
@@ -223,7 +236,7 @@ static void render(long t) {
 
 int main(int argc, char **argv) {
     int c, every = 0, seed = 0;
-    while ((c = getopt(argc, argv, "n:r:s:d:iqQL:W:T:N:P:E:S:")) != -1) {
+    while ((c = getopt(argc, argv, "n:r:s:d:iqQL:W:T:N:P:E:S:CA:B:")) != -1) {
         switch (c) {
         case 'n': steps = atol(optarg); break;
         case 'r': every = atoi(optarg); break;
@@ -239,12 +252,16 @@ int main(int argc, char **argv) {
         case 'P': photoperiod = atof(optarg); break;
         case 'E': water_every = atof(optarg); break;
         case 'S': sscanf(optarg, "%d,%d,%d", &start_h, &start_d, &start_w); break;
+        case 'C': coarse = 1; break;
+        case 'A': air = atof(optarg); break;
+        case 'B': air_null = atof(optarg); break;
         default:
             fprintf(stderr,
                 "usage: %s [-n steps] [-r render_every] [-s seed] [-d day_length] [-i] [-q] [-Q]\n"
                 "          [-L light 0..1] [-W water 0..1] [-T temp C] [-N temp_null C]\n"
                 "          [-P photoperiod hours] [-E water every N days]\n"
                 "          [-S height,depth,width: start from a thriving plant]\n"
+                "          [-C coarse: soil humidity constant] [-A air humidity 0..1] [-B air null]\n"
                 "  -i  world from stdin: lines like 'sun => 0.4' or 'rain => 1'\n"
                 "  -Q  one result line only, for sweeps\n", argv[0]);
             return 1;

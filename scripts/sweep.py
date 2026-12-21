@@ -41,10 +41,13 @@ def read_level(path):
     return level
 
 
-def run(light, water, temp, temp_null, seed, steps, extra=()):
+def run(world, temp_null, seed, steps, extra=()):
+    light, water, temp = world[:3]
+    args = ["-L", str(light), "-W", str(water), "-T", str(temp), "-N", str(temp_null)]
+    if len(world) > 3:               # fourth coarse parameter: air humidity
+        args += ["-A", str(world[3])]
     out = subprocess.run(
-        [LIFE, "-Q", "-s", str(seed), "-n", str(int(steps)),
-         "-L", str(light), "-W", str(water), "-T", str(temp), "-N", str(temp_null)] + list(extra),
+        [LIFE, "-Q", "-s", str(seed), "-n", str(int(steps))] + args + list(extra),
         capture_output=True, text=True, check=True).stdout
     m = {k: int(v) for k, v in re.findall(r"(\w+)=(-?\d+)", out)}
     if m["start"] > 1:               # started as a plant: must stay alive and stable
@@ -63,12 +66,19 @@ def main():
     lv = read_level(sys.argv[1])
     seeds, steps, tn = int(lv["seeds"]), lv["steps"], lv["temp_null"]
     guess = tuple(lv.get("guess", []))
-    worlds = list(itertools.product(lv["light"], lv["water"], lv["temperature"]))
+    axes = [lv["light"], lv["water"], lv["temperature"]]
+    if "air" in lv:
+        axes.append(lv["air"])
+    worlds = list(itertools.product(*axes))
     extra = []
     if "photoperiod" in lv:          # indoor: lamps on a fixed day length
         extra += ["-P", str(lv["photoperiod"])]
     if "water_every" in lv:          # indoor: watering on a schedule
         extra += ["-E", str(lv["water_every"])]
+    if lv.get("coarse"):             # conditions hold steady: soil humidity is not drained
+        extra += ["-C"]
+    if "air_null" in lv:
+        extra += ["-B", str(lv["air_null"])]
     if "start" in lv:                # begin from a thriving plant, not a seed
         extra += ["-S", ",".join(str(int(v)) for v in lv["start"])]
     global BAND
@@ -77,10 +87,11 @@ def main():
 
     jobs = [(w, s) for w in worlds for s in range(1, seeds + 1)]
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as ex:
-        results = list(ex.map(lambda j: run(*j[0], tn, j[1], steps, extra), jobs))
+        results = list(ex.map(lambda j: run(j[0], tn, j[1], steps, extra), jobs))
 
     col = "stable" if "start" in lv else "grew"
-    print("%-6s %-6s %-6s  %-8s %-8s %-6s" % ("light", "water", "temp", "alive", col, "pass"))
+    hdr = ("light", "soil", "temp") + (("air",) if "air" in lv else ())
+    print(" ".join("%-6s" % h for h in hdr) + "  %-8s %-8s %-6s" % ("alive", col, "pass"))
     passed = 0
     for i, w in enumerate(worlds):
         r = results[i * seeds:(i + 1) * seeds]
@@ -89,8 +100,8 @@ def main():
         ok = grew * 2 >= seeds
         passed += ok
         mark = "  <- guessed null" if w == guess else ""
-        print("%-6g %-6g %-6g  %d/%-6d %d/%-6d %-6s%s" % (
-            w[0], w[1], w[2], alive, seeds, grew, seeds, "yes" if ok else "no", mark))
+        print(" ".join("%-6g" % v for v in w) + "  %d/%-6d %d/%-6d %-6s%s" % (
+            alive, seeds, grew, seeds, "yes" if ok else "no", mark))
     print("\n%d of %d worlds pass (%d seeds each, %d steps)" % (passed, len(worlds), seeds, steps))
 
 
