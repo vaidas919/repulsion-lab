@@ -25,7 +25,8 @@
  *   - the world's total, as only the top node feels it: a cycle there is a
  *     pattern of the whole that no part can see from inside
  *
- * Usage: ./kaleido [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time]
+ * Usage: ./kaleido [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file]
+ *   -f  record every frame's numbers to a file (float32: time, then one value per place)
  *   -n  no whole: the top node is empty (the string does not affect itself)
  *   -c  how readily the whole exchanges with each part (default 0.02)
  */
@@ -98,8 +99,9 @@ static void draw(double t) {
 
 int main(int argc, char **argv) {
     int c, seed = 1, animate = 0, every = 50;
+    FILE *rec = NULL;          /* -f: record the numbers of every frame (no pictures: only values) */
     double tmax = 2000;
-    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:")) != -1) {
+    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:")) != -1) {
         if (c == 'n') whole = 0;
         else if (c == 'c') whole_conduct = atof(optarg);
         else if (c == 's') seed = atoi(optarg);
@@ -109,7 +111,8 @@ int main(int argc, char **argv) {
         else if (c == 'v') VOID_RELIEF = atof(optarg);
         else if (c == 'z') NOISE = atof(optarg);
         else if (c == 'D') DECAY = atof(optarg);
-        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time]\n", argv[0]); return 1; }
+        else if (c == 'f') rec = fopen(optarg, "wb");
+        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file]\n", argv[0]); return 1; }
     }
     srand((unsigned)seed);
     world = node_new("world", NULL);
@@ -171,6 +174,14 @@ int main(int argc, char **argv) {
                 dead_since[ny][nx] = -1;
             }
         if (step % every_s == 0 && nh < MAXS) hist[nh++] = count();   /* the top node's view: all material */
+        if (rec && step % every == 0) {              /* per place: -1 void, -2 inert, else pressure */
+            float f[N * N + 1];
+            f[0] = (float)(step * dt);
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                    f[1 + y * N + x] = is_void(x, y) ? -1.0f : inert(x, y) ? -2.0f : (float)at[y][x]->u[0].p;
+            fwrite(f, sizeof f, 1, rec);
+        }
         if (animate && step % every == 0) { printf("\033[H"); draw(step * dt); fflush(stdout); usleep(20000); }
     }
 
@@ -214,6 +225,7 @@ int main(int argc, char **argv) {
         int i = col * nh / 72;
         putchar(" _.-~=*#"[hist[i] * 7 / hi]);
     }
+    if (rec) fclose(rec);
     printf("\n\nwhole %s (conduct %.3g), void %.3g, noise %.3g", whole ? "on" : "off", whole_conduct, VOID_RELIEF, NOISE);
     if (whole) printf(", whole's pressure %.3g", world->u[0].p);
     printf("\n");
