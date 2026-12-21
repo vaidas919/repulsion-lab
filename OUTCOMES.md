@@ -163,6 +163,19 @@ With material lasting about 1,000, all 18 worlds wrote the same small hieroglyph
 python3 scripts/render_cycles.py full cycles.bin media/a-world-that-forms-again.mp4
 ```
 
+## 16. The hieroglyphs are not yet the same at every scale
+
+If one hieroglyph is fundamental, the whole universe should carry it at every scale. To test this, recorded worlds are coarsened: each block of 2×2, 4×4 or 8×8 places becomes one place, active when half of it is active. The hieroglyphs are then found again at each scale. A random world with the same amount of active material each moment is read the same way, as a control.
+
+At the finest scale, the world writes its own hieroglyphs. The bar and the L lead, well above what chance gives (128-wide world: bar 22%, L 18%; random: bar 12%, L 3%). At every coarser scale, the world reads like the random one, with single blocks leading. The same holds in three 41-wide worlds and with other block rules.
+
+So the bar and the L belong to the smallest scale only. These worlds are not yet self-similar. They live only a few hundred units of time, which may be too short for larger forms to repeat the small ones. A world that holds much longer is the next place to look.
+
+```sh
+./kaleido -s 1 -t 4600 -v 0.07 -z 0.02 -g 0.5 -w -D 1000 -e 10 -f world.bin
+python3 scripts/scales.py world.bin 41 0.5
+```
+
 ## Withdrawn
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.
