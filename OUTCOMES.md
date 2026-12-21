@@ -286,6 +286,16 @@ The sheet `media/other-worlds-translated.png` shows each world's most frequent h
 python3 scripts/translate_worlds.py 128 media/hieroglyphs.csv sheet.png "name=world.bin" ...
 ```
 
+## 24. Worlds perceived through a kaleidoscope of their hieroglyphs
+
+To let a person take in a whole world at a glance, each world's translated picture (every hieroglyph coloured by its group in our table) is folded by three mirrors at 60 degrees, as in a kaleidoscope, while the wedge slowly turns. The mirrors are only our view; the worlds have none.
+
+Each world then shows a character of its own. Ours and the world with an edge are rings of open shapes (the ones that hold) laced with compact ones, until large masses take over and leave inert material behind. The noisy world sits inert for long stretches, then blooms all at once. The strong-void world stays a fine scatter of single pieces and small compact shapes the whole time.
+
+```sh
+python3 scripts/render_kaleidoscope.py full 128 media/hieroglyphs.csv media/four-worlds-kaleidoscope.mp4 "ours=a.bin" "with an edge=b.bin" ...
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.
