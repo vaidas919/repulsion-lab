@@ -9,7 +9,8 @@
  *
  *   - every unit feels: its own exponential growth, the contact the world gave
  *     it, and pressure handed over from touching units with the same key
- *   - a unit that escapes kills its node
+ *   - a unit that escapes kills its node; whatever is inside a node whose
+ *     activity has stopped stays frozen (lazy: only active branches are computed)
  *   - insisting: a child refuses its parent's action when the child holds more
  *     pressure than the parent plus the parent's tolerance; it gives in again
  *     once its pressure falls below the parent's

@@ -21,6 +21,7 @@ The fundamentals are a pinned, read-only submodule in `fundamentals/`. The lab b
 | `src/robots.c` | Several robots, one light. Each world works only if every pressure stays bounded. Maps worlds that work over robots and light, with touch off or on. |
 | `src/one.c` | A creature and its environment as one set: sun, ground and creature are all engine nodes. Light spreads through the ground by handover. `-a` animates it. |
 | `src/kaleido.c` | A closed world: one seed forms its own material; the whole, held by the top node, affects every part and every part affects it. It either settles or decays. Material outlasts the activity that made it. `-a` animates it. |
+| `src/nest.c` | Worlds inside worlds: every piece of material holds a world of its own, on the same rules. The engine never computes what is inside inert material. |
 | `src/null.c` | A thriving plant is null: one set, four coarse conditions, no shape. Reports distance from null. |
 | `scripts/nullmap.py` | Maps distance from null for every world in a null level file. |
 | `src/life.c` | Nodes built from the unit alone, in an open world of soil, water and sun. |
@@ -45,6 +46,7 @@ make            # build everything
 ./robots -m     # map of worlds that work; add -t for touch between robots
 ./one -a        # the one-set world, animated in the terminal
 ./kaleido -a    # a closed world forming itself from one seed
+./nest -d 2 -a  # worlds inside worlds
 make facts      # gather open flower facts into data/facts/
 make sweep      # run every world in levels/level0.kv
 make nullmap    # map thale cress conditions by distance from null

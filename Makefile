@@ -4,7 +4,7 @@ LDLIBS  = -lm
 F       = fundamentals/src
 ENG     = src/engine.c src/engine.h $(F)/unit.c $(F)/unit.h
 
-all: ladybird continent robot robots one ladybird-v1 genesis life null kaleido
+all: ladybird continent robot robots one ladybird-v1 genesis life null kaleido nest
 
 ladybird: src/ladybird.c $(ENG)
 	$(CC) $(CFLAGS) -I$(F) -o $@ src/ladybird.c src/engine.c $(F)/unit.c $(LDLIBS)
@@ -49,3 +49,6 @@ clean:
 
 kaleido: src/kaleido.c $(ENG)
 	$(CC) $(CFLAGS) -I$(F) -o $@ src/kaleido.c src/engine.c $(F)/unit.c $(LDLIBS)
+
+nest: src/nest.c $(ENG)
+	$(CC) $(CFLAGS) -I$(F) -o $@ src/nest.c src/engine.c $(F)/unit.c $(LDLIBS)

@@ -54,6 +54,7 @@ double node_max_p(const Node *n) {
 static void collect(Node *n, Node ***all, int *cnt, int *cap) {
     n->idx = *cnt;
     push(all, cnt, cap, n);
+    if (!n->alive) return;          /* lazy: what is inside inert material stays frozen */
     for (int k = 0; k < n->nkids; k++) collect(n->kids[k], all, cnt, cap);
 }
 
@@ -84,7 +85,7 @@ void engine_step(Node *root, const Chem *c, double dt) {
             if (b->idx > k) handover(a, b, inflow[k], inflow[b->idx], dt);
         }
         /* parent and child */
-        for (int m = 0; m < a->nkids; m++)
+        for (int m = 0; a->alive && m < a->nkids; m++)
             handover(a, a->kids[m], inflow[k], inflow[a->kids[m]->idx], dt);
     }
 
