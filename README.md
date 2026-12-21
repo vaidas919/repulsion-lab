@@ -10,6 +10,12 @@ Outcomes never change the fundamentals.
 
 The fundamentals are a pinned, read-only submodule in `fundamentals/`. The lab builds on them at a fixed commit. If a run fails, the lab changes, not the premises.
 
+## The void is not looked into
+
+The void takes without measure and gives without account. Pressure handed to it is never tracked, and what appears from it is not what went in.
+
+So nothing in the lab measures the void itself. Like dark matter, it is seen only through what it does to the material around it: the relief it gives, and the work material does when energy leaves.
+
 ## Programs
 
 | Program | What it is |

@@ -369,6 +369,20 @@ So each stable shape has its own vibration between pull and null, and its need s
 python3 scripts/flux.py world.bin 128
 ```
 
+## 30. Inflection: taking energy out draws work nobody asked for, sometimes
+
+Once in a run (`-X time`), the energy of a square patch (17 by 17 places), centred where pressure is highest, is taken out: its pieces drop to null. Nothing is sent anywhere; the energy is simply gone from what we measure. The run is compared with the same seed untouched, by the work done per active piece (pressure returned towards null) in the patch, in a ring just outside it, in a ring further out, and far away.
+
+- Where stable shapes sit at null, there is nothing to take: in four of six seeds at t 800 the drain removed almost no energy and changed nothing.
+- In the two seeds where real energy was taken during growth (t 800), the ring just outside worked 1.2 to 1.6 times as hard at once. Then the extra work moved outward to the next ring (1.2 to 1.45 times) while the near ring calmed. Far away nothing changed. That is work nobody asked for, spreading out from where energy was removed.
+- Drained during burnout (t 1,230, four seeds), the picture is mixed: in three of four, the near ring worked less, not more, and far away the work moved by up to 30% either way, as runs drift apart. There the effect is no larger than that drift.
+
+So inflection shows clearly when energy is taken from a growing world, and is lost in the noise once the whole world is burning out. More cases are needed.
+
+```sh
+./kaleido -s 2 -t 1000 -v 0.07 -z 0.02 -g 0.5 -w -D 1000 -X 800 -e 10 -f drained.bin   # N set to 128; compare with the same run without -X
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.

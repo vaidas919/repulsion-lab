@@ -30,6 +30,7 @@
  *   -g  the void fluctuates: chance per unit time that a piece of material appears in an empty place
  *   -w  the world wraps around on itself: no edge and no corners to lean on
  *   -r  every piece of material senses pieces across one empty place, and hands pressure to the one at rest
+ *   -X  at the given time, take the energy out of a square patch where pressure is highest (its pieces drop to null)
  *   -Q  one world of four regions, each with the settings of one earlier world, all sharing their borders
  *   -d  each time the world forms again, it does so as another set: void and noise take a small random step
  *   -n  no whole: the top node is empty (the string does not affect itself)
@@ -51,6 +52,7 @@ static int    WRAP = 0;            /* -w: the world wraps around on itself: no e
 static double SPONTANEOUS = 0;
 static double SENSE = 0;            /* -r: material senses material across one empty place; pressure goes to the one at rest */
 static double DRIFT = 0;
+static double DRAIN_AT = -1;        /* -X: at this time, energy is taken out of a patch: its pieces drop to null */
 static int    QUAD = 0;            /* -Q: one world, four regions with other settings, sharing their borders */
 static double VR[N][N], NZ[N][N];   /* void relief and noise, place by place */
 static int region(int x, int y) { return (y >= N / 2) * 2 + (x >= N / 2); }
@@ -123,7 +125,7 @@ int main(int argc, char **argv) {
     int c, seed = 1, animate = 0, every = 50;
     FILE *rec = NULL;          /* -f: record the numbers of every frame (no pictures: only values) */
     double tmax = 2000;
-    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:wd:r:Q")) != -1) {
+    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:wd:r:QX:")) != -1) {
         if (c == 'n') whole = 0;
         else if (c == 'c') whole_conduct = atof(optarg);
         else if (c == 's') seed = atoi(optarg);
@@ -138,8 +140,9 @@ int main(int argc, char **argv) {
         else if (c == 'd') DRIFT = atof(optarg);
         else if (c == 'r') SENSE = atof(optarg);
         else if (c == 'Q') { QUAD = 1; WRAP = 1; }
+        else if (c == 'X') DRAIN_AT = atof(optarg);
         else if (c == 'f') rec = fopen(optarg, "wb");
-        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w] [-d drift] [-r sense] [-Q]\n", argv[0]); return 1; }
+        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w] [-d drift] [-r sense] [-Q] [-X time]\n", argv[0]); return 1; }
     }
     srand((unsigned)seed);
     for (int y = 0; y < N; y++)
@@ -219,6 +222,18 @@ int main(int argc, char **argv) {
                     }
                 }
         engine_step(world, &CHEM, dt);
+        if (DRAIN_AT >= 0 && now >= DRAIN_AT && now < DRAIN_AT + dt / 2) {   /* the energy of a patch is taken out, once */
+            int h = N / 16, cx = C, cy = C; double top = -1, taken = 0;
+            for (int y = 0; y < N; y++)                       /* the patch is centred where there is most energy to take */
+                for (int x = 0; x < N; x++)
+                    if (at[y][x] && at[y][x]->alive && at[y][x]->u[0].p > top) { top = at[y][x]->u[0].p; cx = x; cy = y; }
+            for (int y = cy - h; y <= cy + h; y++)
+                for (int x = cx - h; x <= cx + h; x++) {
+                    int px = (x + N) % N, py = (y + N) % N;
+                    if (at[py][px] && at[py][px]->alive) { taken += at[py][px]->u[0].p - CHEM.base; at[py][px]->u[0].p = CHEM.base; }
+                }
+            printf("drained at t %.0f: patch centred on %d %d, energy taken %.3f\n", now, cx, cy, taken);
+        }
 
         /* the string is never still: the void itself may fluctuate into material */
         if (SPONTANEOUS > 0 && rnd() < SPONTANEOUS * dt) {
