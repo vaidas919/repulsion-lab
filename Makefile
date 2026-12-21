@@ -58,3 +58,6 @@ unitbeat: src/unitbeat.c $(F)/unit.c $(F)/unit.h
 
 blocked: src/blocked.c $(F)/unit.c $(F)/unit.h
 	$(CC) $(CFLAGS) -I$(F) -o $@ src/blocked.c $(F)/unit.c $(LDLIBS)
+
+field: src/field.c $(ENG)
+	$(CC) $(CFLAGS) -I$(F) -Isrc -o $@ src/field.c src/engine.c $(F)/unit.c $(LDLIBS)

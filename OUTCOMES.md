@@ -521,6 +521,28 @@ So a unit that can hold more does not hold much longer, but what it holds, and w
 ./blocked 115 1 500   # held for, seed, breaking point
 ```
 
+## 39. A held mass: a local field, and a recursion through the whole
+
+A sheet of living material, 101 by 101, every place filled (`src/field.c`). Pressure passes between touching pieces, each piece gives some relief to the void (the leak), and the whole holds the sheet as always. In the middle, a 3 by 3 patch is a mass: need flows into it steadily. The material grows on its own at 0.08, as in every world. No random push.
+
+**Through the material**, the mass's effect is local. Its excess falls off exponentially with distance, over about 2 places at a leak of 0.1 and 1 place at 0.2, and it arrives with a delay that grows with distance: half its final value at 5 places by t 40, at 10 places by t 70 (leak 0.1). Relief into the void cuts it off.
+
+**Through the whole**, a small even floor reaches every place at once, the same at every distance (about 0.0004 above null at a leak of 0.1 to 0.4).
+
+**Near balance**, with the leak just above the material's growth (0.085), the two meet:
+
+- with the whole in place, the entire sheet runs away together. Far from the mass, the excess grows 0.7, 4, 21, 100, 467, 2,170 over 3,000 units: about five times every 500 units, the same at every distance
+- with the whole cut off (conduct 0), the same sheet stays local: the excess falls from 12 at the mass to 0.2 at 20 places, and the far edge never changes
+
+The whole has no relief of its own, so nothing it gathers leaks away. It takes in need from every part and gives it back to every part, which feeds it again: each round builds on the last, and the growth speeds up instead of settling. The runaway is that recursion.
+
+What is still missing for G is a reach that falls with distance and is not cut off. Here the field through the material is cut off by its relief, and the recursion through the whole acts everywhere at once.
+
+```sh
+./field 0.085 1 0.02 3000 > field.txt   # leak, inflow into the mass, the whole's conduct, time
+./field 0.085 1 0 3000 > nowhole.txt    # the whole cut off
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.
