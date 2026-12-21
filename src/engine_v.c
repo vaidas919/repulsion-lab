@@ -10,6 +10,7 @@
  * the signal written out, once per degree, for many cycles.
  *
  * Usage: ./engine_v cycles angle1 angle2 ... > crank.txt
+ *        With ENGINE_ALL=1 in the environment, each line also holds every cylinder's pressure.
  *   e.g. inline six:            0 120 240 360 480 600
  *        crossplane four (R1):  0 270 450 540
  *        flat-plane four:       0 180 360 540
@@ -42,7 +43,11 @@ int main(int argc, char **argv) {
                 unit_feel(&cyl[i], &CHEM, contact, 0, dt);
                 if (cyl[i].p < before) work += before - cyl[i].p;
             }
-        if (deg >= 720 * 2) printf("%.6g\n", work);        /* after two cycles to settle */
+        if (deg >= 720 * 2) {                                 /* after two cycles to settle */
+            printf("%.6g", work);
+            if (getenv("ENGINE_ALL")) for (int i = 0; i < n; i++) printf(" %.6g", cyl[i].p);
+            printf("\n");
+        }
     }
     return 0;
 }
