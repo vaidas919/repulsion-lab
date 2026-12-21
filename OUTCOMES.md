@@ -219,6 +219,18 @@ So in this world, handing pressure to a resting neighbour does not by itself bui
 python3 scripts/atoms.py world.bin 128
 ```
 
+## 20. The material does not take the Mandelbrot form
+
+The Mandelbrot silhouette (main cardioid with its bulbs) was laid over the largest piece of material in three 128-wide worlds. It was scaled to the same area, turned and shifted for the best overlap (shared places over places in either). A disc and the best-fitting ellipse were fitted as controls.
+
+Over 90 moments, the mean overlap was 0.71 for the Mandelbrot form, 0.75 for the disc and 0.80 for the ellipse. The Mandelbrot form beat both controls in only 8% of moments. The material grows as round or oval lumps.
+
+This is expected. In this model, the Mandelbrot set is not a picture of a world. It is the map of which worlds hold and which escape, as in the shapes map of outcome 12. The place to look for its forms is the border of that map, not the material inside one world.
+
+```sh
+python3 scripts/mandel.py world.bin 128 material
+```
+
 ## Withdrawn
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.
