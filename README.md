@@ -14,11 +14,14 @@ The fundamentals are a pinned, read-only submodule in `fundamentals/`. The lab b
 
 | Program | What it is |
 |---|---|
+| `src/engine.c` | The shared engine: one rule set for every scale. Nodes hold the fundamentals' units; feeling, handover, insisting and pull work the same everywhere. |
+| `src/ladybird.c` | The ladybird on the shared engine. Insisting comes from the engine, not from her. |
+| `src/continent.c` | A continent on the same engine. Two coarse inputs, temperature and wind; moisture emerges. |
 | `src/null.c` | A thriving plant is null: one set, four coarse conditions, no shape. Reports distance from null. |
 | `scripts/nullmap.py` | Maps distance from null for every world in a null level file. |
 | `src/life.c` | Nodes built from the unit alone, in an open world of soil, water and sun. |
 | `src/genesis.c` | One seed, fed back into itself. What stays bounded survives. |
-| `src/model.c` | The first ladybird, with hand-written rules. |
+| `src/model.c` | The first ladybird, with hand-written rules, kept for history (`ladybird-v1`). |
 | `web/index.html` | The ladybird in the browser. |
 | `scripts/sweep.py` | Runs every world in a level file and reports which pass the fit test. |
 | `levels/level0.kv` | Level 0: three coarse world parameters (light, water, temperature) and the guessed null. |
@@ -32,11 +35,18 @@ cd repulsion-lab
 make            # build everything
 ./life -r 2000  # a colony from one seed, drawn every 2000 steps
 ./genesis -a    # watch the set grow from one seed
-./ladybird      # the ladybird, Ctrl-C prints the mesh
+./ladybird      # the ladybird on the shared engine
+./continent -m  # a continent: westerly wind; try -w 90 for an easterly
 make facts      # gather open flower facts into data/facts/
 make sweep      # run every world in levels/level0.kv
 make nullmap    # map thale cress conditions by distance from null
 ```
+
+## One rule set, every scale
+
+The ladybird and the continent are not two models. They are the same engine at two zoom levels. A patch of land drying under the wind and a ladybird's legs tiring on the grass are the same unit, in different places in the tree.
+
+The engine holds every rule. Worlds only say what contact each unit gets. If a world ever needs a rule the engine does not have, a premise has failed.
 
 ## Levels
 

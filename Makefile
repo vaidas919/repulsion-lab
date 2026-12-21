@@ -2,10 +2,17 @@ CC     ?= cc
 CFLAGS ?= -O2 -Wall -Wextra -std=gnu11
 LDLIBS  = -lm
 F       = fundamentals/src
+ENG     = src/engine.c src/engine.h $(F)/unit.c $(F)/unit.h
 
-all: ladybird genesis life null
+all: ladybird continent ladybird-v1 genesis life null
 
-ladybird: src/model.c
+ladybird: src/ladybird.c $(ENG)
+	$(CC) $(CFLAGS) -I$(F) -o $@ src/ladybird.c src/engine.c $(F)/unit.c $(LDLIBS)
+
+continent: src/continent.c $(ENG)
+	$(CC) $(CFLAGS) -I$(F) -o $@ src/continent.c src/engine.c $(F)/unit.c $(LDLIBS)
+
+ladybird-v1: src/model.c
 	$(CC) $(CFLAGS) -o $@ $< $(LDLIBS)
 
 genesis: src/genesis.c
@@ -27,6 +34,6 @@ facts:
 	python3 scripts/gather_flowers.py
 
 clean:
-	rm -f ladybird genesis life null
+	rm -f ladybird continent ladybird-v1 genesis life null
 
 .PHONY: all sweep nullmap facts clean
