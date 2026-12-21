@@ -310,6 +310,35 @@ So genesis is not a single event at the beginning. A world can arise late, out o
 ./kaleido -s 5 -t 1500 -v 0.03 -z 0.2 -g 0.5 -w -D 1000 -e 10 -f noisy.bin   # N set to 128
 ```
 
+## 26. Four worlds joined in one fall into step
+
+One world of 256 by 256 places, split into four regions with the settings of the four worlds of outcome 24 (`-Q`): as ours, with an edge, weak void with much noise, and strong void. They share their borders, so material grows across them and pressure flows between them. The one seed sits where all four meet.
+
+Alone, each world kept its own timing. Joined, three of the regions form and go inert together: all active around t 250, all inert by 500, all blooming again around 1,500, inert by 2,000, and again around 2,500. The noisy region no longer waits on its own; it keeps the others' time.
+
+The strong-void region loses its own character. Alone it stayed a scatter of single pieces and never went inert. Joined, material from its neighbours spreads into it and burns out there; by t 1,000 it is almost all inert, and only later drifts back towards its scatter.
+
+Like metronomes on one shared board, regions with their own rules fall into a common beat once they touch.
+
+```sh
+./kaleido -s 1 -t 3000 -g 0.5 -D 1000 -Q -e 10 -f quad.bin   # N set to 256
+```
+
+## 27. Stable hieroglyphs beat, and near ones fall into step where they can sense each other
+
+Every hieroglyph that holds for at least 60 units is followed, and its mean pressure over time is its beat. For each pair alive at the same time, the changes of their beats are correlated (0 = they move independently). The control shifts one beat in time.
+
+- In our world, where pieces cannot reach across a gap, stable hieroglyphs barely move together: about +0.01 to +0.02 at every distance, against about 0 for the control. That small shared beat is the same near and far, so it comes through the whole, not from neighbours.
+- In the world with sensing across the gap (`-r 2`), near pairs (under 4 places apart) move together clearly: +0.11 to +0.13, against +0.01 to +0.02 for the control. It falls with distance: about +0.04 at 4 to 10 places and +0.025 beyond.
+
+Whether the two are the same hieroglyph made no clear difference, with few same pairs near each other.
+
+So a stable hieroglyph has a beat. Near ones fall into step when there is a way for one to feel the other, and the effect fades with distance, like metronomes that share a board.
+
+```sh
+python3 scripts/metronomes.py world.bin 128
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.

@@ -30,6 +30,7 @@
  *   -g  the void fluctuates: chance per unit time that a piece of material appears in an empty place
  *   -w  the world wraps around on itself: no edge and no corners to lean on
  *   -r  every piece of material senses pieces across one empty place, and hands pressure to the one at rest
+ *   -Q  one world of four regions, each with the settings of one earlier world, all sharing their borders
  *   -d  each time the world forms again, it does so as another set: void and noise take a small random step
  *   -n  no whole: the top node is empty (the string does not affect itself)
  *   -c  how readily the whole exchanges with each part (default 0.02)
@@ -49,7 +50,20 @@ static double NOISE = 0.02;         /* size of the random push each step */
 static int    WRAP = 0;            /* -w: the world wraps around on itself: no edge, no corners */
 static double SPONTANEOUS = 0;
 static double SENSE = 0;            /* -r: material senses material across one empty place; pressure goes to the one at rest */
-static double DRIFT = 0;            /* -d: each world that forms again does so as another set: void and noise take a random step of this size (in log) */      /* -g: chance per unit time that the void itself fluctuates into a piece of material */
+static double DRIFT = 0;
+static int    QUAD = 0;            /* -Q: one world, four regions with other settings, sharing their borders */
+static double VR[N][N], NZ[N][N];   /* void relief and noise, place by place */
+static int region(int x, int y) { return (y >= N / 2) * 2 + (x >= N / 2); }
+/* one step from (x,y): 0 where the world ends here. With -Q, the region "with an edge" does not wrap round. */
+static int step_to(int x, int y, int dx, int dy, int *ox, int *oy) {
+    int nx = x + dx, ny = y + dy;
+    if (nx < 0 || ny < 0 || nx >= N || ny >= N) {
+        if (!WRAP || (QUAD && region(x, y) == 1)) return 0;
+        nx = (nx + N) % N; ny = (ny + N) % N;
+        if (QUAD && region(nx, ny) == 1) return 0;
+    }
+    *ox = nx; *oy = ny; return 1;
+}            /* -d: each world that forms again does so as another set: void and noise take a random step of this size (in log) */      /* -g: chance per unit time that the void itself fluctuates into a piece of material */
 static double DECAY = 1e12;         /* time inert material takes to dissolve: far beyond any run.
                                        Material outlasts the activity that made it. */
 static double dead_since[N][N];
@@ -109,7 +123,7 @@ int main(int argc, char **argv) {
     int c, seed = 1, animate = 0, every = 50;
     FILE *rec = NULL;          /* -f: record the numbers of every frame (no pictures: only values) */
     double tmax = 2000;
-    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:wd:r:")) != -1) {
+    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:wd:r:Q")) != -1) {
         if (c == 'n') whole = 0;
         else if (c == 'c') whole_conduct = atof(optarg);
         else if (c == 's') seed = atoi(optarg);
@@ -123,10 +137,19 @@ int main(int argc, char **argv) {
         else if (c == 'w') WRAP = 1;
         else if (c == 'd') DRIFT = atof(optarg);
         else if (c == 'r') SENSE = atof(optarg);
+        else if (c == 'Q') { QUAD = 1; WRAP = 1; }
         else if (c == 'f') rec = fopen(optarg, "wb");
-        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w] [-d drift] [-r sense]\n", argv[0]); return 1; }
+        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w] [-d drift] [-r sense] [-Q]\n", argv[0]); return 1; }
     }
     srand((unsigned)seed);
+    for (int y = 0; y < N; y++)
+        for (int x = 0; x < N; x++) {
+            VR[y][x] = VOID_RELIEF; NZ[y][x] = NOISE;
+            if (QUAD) {
+                static const double QV[4] = {0.07, 0.07, 0.03, 0.8}, QZ[4] = {0.02, 0.02, 0.2, 0.02};
+                VR[y][x] = QV[region(x, y)]; NZ[y][x] = QZ[region(x, y)];
+            }
+        }
     world = node_new("world", NULL);
     if (whole) {                                       /* the string affecting itself */
         world->chem = &WHOLE;
@@ -155,9 +178,9 @@ int main(int argc, char **argv) {
             for (int x = 0; x < N; x++) {
                 Node *n = at[y][x];
                 if (!n || !n->alive) continue;
-                int xr = WRAP ? (x + 1) % N : x + 1, yd = WRAP ? (y + 1) % N : y + 1;
-                if (xr < N && xr != x && at[y][xr] && at[y][xr]->alive) node_link(n, at[y][xr]);
-                if (yd < N && yd != y && at[yd][x] && at[yd][x]->alive) node_link(n, at[yd][x]);
+                int ax, ay;
+                if (step_to(x, y, 1, 0, &ax, &ay) && ax != x && at[ay][ax] && at[ay][ax]->alive) node_link(n, at[ay][ax]);
+                if (step_to(x, y, 0, 1, &ax, &ay) && ay != y && at[ay][ax] && at[ay][ax]->alive) node_link(n, at[ay][ax]);
             }
         /* the void and the randomness: contact for every piece of material */
         for (int y = 0; y < N; y++)
@@ -166,12 +189,11 @@ int main(int argc, char **argv) {
                 if (!n || !n->alive) continue;
                 int empty = 0;
                 for (int d = 0; d < 4; d++) {
-                    int nx = x + DX[d], ny = y + DY[d];
-                    if (WRAP) { nx = (nx + N) % N; ny = (ny + N) % N; }
-                    empty += nx < 0 || ny < 0 || nx >= N || ny >= N || is_void(nx, ny);   /* inert material is not void */
+                    int nx, ny;
+                    empty += !step_to(x, y, DX[d], DY[d], &nx, &ny) || is_void(nx, ny);   /* inert material is not void */
                 }
-                n->contact[0] += -fmin(empty * VOID_RELIEF * n->u[0].p * dt, unit_take_limit(&n->u[0], &CHEM));
-                n->contact[0] += (rnd() - 0.5) * NOISE * dt;
+                n->contact[0] += -fmin(empty * VR[y][x] * n->u[0].p * dt, unit_take_limit(&n->u[0], &CHEM));
+                n->contact[0] += (rnd() - 0.5) * NZ[y][x] * dt;
             }
         /* sensing across the gap: the same rule for every piece of material, no piece and no shape on its own.
            A piece under more pressure senses a piece at rest one empty place away, and its relief lands there. */
@@ -182,12 +204,11 @@ int main(int argc, char **argv) {
                     if (!n || !n->alive) continue;
                     static const int GX[4] = {2, 0, 1, 1}, GY[4] = {0, 2, 1, -1};   /* across a gap, or corner to corner */
                     for (int d = 0; d < 4; d++) {
-                        int ox = x + GX[d], oy = y + GY[d];
-                        int ax = x + (GX[d] == 2 ? 1 : 0), ay = y + (GY[d] == 2 ? 1 : 0);   /* the empty place between */
-                        int bx = GX[d] == 1 ? x + 1 : ax, by = GX[d] == 1 ? y : ay;
-                        int cx = GX[d] == 1 ? x : ax, cy = GX[d] == 1 ? y + GY[d] : ay;
-                        if (WRAP) { ox = (ox + N) % N; oy = (oy + N) % N; bx = (bx + N) % N; by = (by + N) % N; cx = (cx + N) % N; cy = (cy + N) % N; }
-                        if (ox < 0 || oy < 0 || ox >= N || oy >= N || by < 0 || by >= N || cy < 0 || cy >= N || cx >= N || bx >= N) continue;
+                        int ox, oy, bx, by, cx, cy;
+                        int adx = GX[d] == 2 ? 1 : 0, ady = GY[d] == 2 ? 1 : 0;              /* the empty place between */
+                        int bdx = GX[d] == 1 ? 1 : adx, bdy = GX[d] == 1 ? 0 : ady;
+                        int cdx = GX[d] == 1 ? 0 : adx, cdy = GX[d] == 1 ? GY[d] : ady;
+                        if (!step_to(x, y, GX[d], GY[d], &ox, &oy) || !step_to(x, y, bdx, bdy, &bx, &by) || !step_to(x, y, cdx, cdy, &cx, &cy)) continue;
                         if (!is_void(bx, by) || !is_void(cx, cy)) continue;           /* touching material is handled by the tree */
                         Node *m = at[oy][ox];
                         if (!m || !m->alive) continue;
@@ -213,9 +234,8 @@ int main(int argc, char **argv) {
             for (int x = 0; x < N; x++) {
                 Node *n = at[y][x];
                 if (!n || !n->alive || node_problem(n, &CHEM) < 0 || rnd() >= 0.3 * dt) continue;
-                int d = rand() % 4, nx = x + DX[d], ny = y + DY[d];
-                if (WRAP) { nx = (nx + N) % N; ny = (ny + N) % N; }
-                if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+                int d = rand() % 4, nx, ny;
+                if (!step_to(x, y, DX[d], DY[d], &nx, &ny)) continue;
                 if (!is_void(nx, ny)) continue;          /* only the void can take new material */
                 double half = n->u[0].p / 2;
                 n->u[0].p = half;                         /* division splits the pressure */
