@@ -100,17 +100,23 @@ Inside one set, parts share relief and nobody pays. Between sets, one's relief i
 ./compose sets/sets.kv sets/worlds/three-together.kv
 ```
 
-## 12. A shape: the smallest stable set a world makes
+## 12. Shapes that belong to the set, not to a choice
 
-A quiet closed world grows from one seed into six pieces of material by t 9, then never changes again. It was checked to t 20,000, with every piece near null. Made into triangles, it is one solid shape of 52 triangles.
+Every combination of the closed world's constants is one point, tested for boundedness like a point of the Mandelbrot set. Of 540 worlds (90 points, 6 seeds each), 385 stay bounded. The boundary is sharp: where the void relieves strongly, every world holds; where it relieves weakly, every world collapses.
+
+The bounded worlds settle into a few small shapes. Rotated or mirrored copies count as one shape:
+
+- three pieces in an L: 28% of bounded worlds, across 19 of 30 points
+- two pieces in a bar: 27%, across 20 of 30 points
+- one piece: 16%, across 10 of 30 points
+- every other shape: 2 to 6% each
+
+The L and the bar belong to the set. Larger shapes, such as the six-piece one turned into triangles in `media/shape.obj`, do occur, but only at a few points of the constants.
 
 ```sh
-./kaleido -s 6 -t 60 -e 2 -f shape.bin
-python3 scripts/shape.py export shape.bin shape
-python3 scripts/shape.py video shape.bin shape.mp4
+python3 scripts/shapes_map.py 6
+./kaleido -s 6 -t 60 -e 2 -f shape.bin && python3 scripts/shape.py export shape.bin shape
 ```
-
-The shape is in `media/shape.obj` and `media/shape.stl`, and the video is `media/a-shape-that-holds.mp4`.
 
 ## Withdrawn
 
