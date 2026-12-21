@@ -17,6 +17,7 @@ Node *node_new(const char *key, Node *parent) {
     Node *n = calloc(1, sizeof(Node));
     snprintf(n->key, sizeof n->key, "%s", key);
     n->alive = 1;
+    n->conduct = 1.0;
     n->parent = parent;
     if (parent) push(&parent->kids, &parent->nkids, &parent->capk, n);
     return n;
@@ -62,7 +63,8 @@ static void handover(Node *a, Node *b, double inflow_a[MAXU], double inflow_b[MA
     for (int i = 0; i < a->nu; i++) {
         int j = node_ui(b, a->ukey[i]);
         if (j < 0) continue;
-        double f = (a->u[i].p - b->u[j].p) * HANDOVER * dt;
+        double k = a->conduct < b->conduct ? a->conduct : b->conduct;   /* the weaker material sets the pace */
+        double f = (a->u[i].p - b->u[j].p) * HANDOVER * k * dt;
         inflow_a[i] -= f;
         inflow_b[j] += f;
     }
@@ -89,8 +91,9 @@ void engine_step(Node *root, const Chem *c, double dt) {
     for (int k = 0; k < cnt; k++) {
         Node *n = all[k];
         if (!n->alive) continue;
+        const Chem *cc = n->chem ? n->chem : c;    /* material decides its own chemistry */
         for (int i = 0; i < n->nu; i++) {
-            unit_feel(&n->u[i], c, n->contact[i], inflow[k][i], dt);
+            unit_feel(&n->u[i], cc, n->contact[i], inflow[k][i], dt);
             n->contact[i] = 0;
             if (!n->u[i].alive) n->alive = 0;
         }

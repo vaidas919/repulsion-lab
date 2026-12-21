@@ -4,7 +4,7 @@ LDLIBS  = -lm
 F       = fundamentals/src
 ENG     = src/engine.c src/engine.h $(F)/unit.c $(F)/unit.h
 
-all: ladybird continent robot robots ladybird-v1 genesis life null
+all: ladybird continent robot robots one ladybird-v1 genesis life null
 
 ladybird: src/ladybird.c $(ENG)
 	$(CC) $(CFLAGS) -I$(F) -o $@ src/ladybird.c src/engine.c $(F)/unit.c $(LDLIBS)
@@ -17,6 +17,9 @@ robot: src/robot.c $(ENG)
 
 robots: src/robots.c $(ENG)
 	$(CC) $(CFLAGS) -I$(F) -o $@ src/robots.c src/engine.c $(F)/unit.c $(LDLIBS)
+
+one: src/one.c $(ENG)
+	$(CC) $(CFLAGS) -I$(F) -o $@ src/one.c src/engine.c $(F)/unit.c $(LDLIBS)
 
 ladybird-v1: src/model.c
 	$(CC) $(CFLAGS) -o $@ $< $(LDLIBS)
@@ -40,6 +43,6 @@ facts:
 	python3 scripts/gather_flowers.py
 
 clean:
-	rm -f ladybird continent robot robots ladybird-v1 genesis life null
+	rm -f ladybird continent robot robots one ladybird-v1 genesis life null
 
 .PHONY: all sweep nullmap facts clean

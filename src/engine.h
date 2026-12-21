@@ -31,6 +31,8 @@ struct Node {
     Unit    u[MAXU];
     double  contact[MAXU];     /* set by the world for this step, cleared after */
     double  tolerance;         /* how far a child may exceed this node before refusing */
+    const Chem *chem;          /* this node's own chemistry, if its material differs; else the world's */
+    double  conduct;           /* how readily this material hands pressure over (1 = fully, the default) */
     int     alive, refusing;
     int     idx;               /* position in the engine's flat list (internal) */
     Node   *parent;

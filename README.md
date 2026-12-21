@@ -19,6 +19,7 @@ The fundamentals are a pinned, read-only submodule in `fundamentals/`. The lab b
 | `src/continent.c` | A continent on the same engine. Two coarse inputs, temperature and wind; moisture emerges. |
 | `src/robot.c` | A robot with a light sensor crossing grass blades to reach light, on the same engine, beside a control robot with no deliberation. |
 | `src/robots.c` | Several robots, one light. Each world works only if every pressure stays bounded. Maps worlds that work over robots and light, with touch off or on. |
+| `src/one.c` | A creature and its environment as one set: sun, ground and creature are all engine nodes. Light spreads through the ground by handover. `-a` animates it. |
 | `src/null.c` | A thriving plant is null: one set, four coarse conditions, no shape. Reports distance from null. |
 | `scripts/nullmap.py` | Maps distance from null for every world in a null level file. |
 | `src/life.c` | Nodes built from the unit alone, in an open world of soil, water and sun. |
@@ -41,6 +42,7 @@ make            # build everything
 ./continent -m  # a continent: westerly wind; try -w 90 for an easterly
 ./robot -n 200  # pull-null robot vs control across 200 fields; -s 3 draws one path
 ./robots -m     # map of worlds that work; add -t for touch between robots
+./one -a        # the one-set world, animated in the terminal
 make facts      # gather open flower facts into data/facts/
 make sweep      # run every world in levels/level0.kv
 make nullmap    # map thale cress conditions by distance from null
