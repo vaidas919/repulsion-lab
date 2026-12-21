@@ -29,6 +29,7 @@
  *   -f  record every frame's numbers to a file (float32: time, then one value per place)
  *   -g  the void fluctuates: chance per unit time that a piece of material appears in an empty place
  *   -w  the world wraps around on itself: no edge and no corners to lean on
+ *   -d  each time the world forms again, it does so as another set: void and noise take a small random step
  *   -n  no whole: the top node is empty (the string does not affect itself)
  *   -c  how readily the whole exchanges with each part (default 0.02)
  */
@@ -45,7 +46,8 @@
 static double VOID_RELIEF = 0.04;   /* share of pressure handed into the void per empty side, per unit time */
 static double NOISE = 0.02;         /* size of the random push each step */
 static int    WRAP = 0;            /* -w: the world wraps around on itself: no edge, no corners */
-static double SPONTANEOUS = 0;      /* -g: chance per unit time that the void itself fluctuates into a piece of material */
+static double SPONTANEOUS = 0;
+static double DRIFT = 0;            /* -d: each world that forms again does so as another set: void and noise take a random step of this size (in log) */      /* -g: chance per unit time that the void itself fluctuates into a piece of material */
 static double DECAY = 1e12;         /* time inert material takes to dissolve: far beyond any run.
                                        Material outlasts the activity that made it. */
 static double dead_since[N][N];
@@ -105,7 +107,7 @@ int main(int argc, char **argv) {
     int c, seed = 1, animate = 0, every = 50;
     FILE *rec = NULL;          /* -f: record the numbers of every frame (no pictures: only values) */
     double tmax = 2000;
-    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:w")) != -1) {
+    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:wd:")) != -1) {
         if (c == 'n') whole = 0;
         else if (c == 'c') whole_conduct = atof(optarg);
         else if (c == 's') seed = atoi(optarg);
@@ -117,8 +119,9 @@ int main(int argc, char **argv) {
         else if (c == 'D') DECAY = atof(optarg);
         else if (c == 'g') SPONTANEOUS = atof(optarg);
         else if (c == 'w') WRAP = 1;
+        else if (c == 'd') DRIFT = atof(optarg);
         else if (c == 'f') rec = fopen(optarg, "wb");
-        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w]\n", argv[0]); return 1; }
+        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w] [-d drift]\n", argv[0]); return 1; }
     }
     srand((unsigned)seed);
     world = node_new("world", NULL);
@@ -136,6 +139,8 @@ int main(int argc, char **argv) {
     static int hist[MAXS]; int nh = 0;
     long every_s = steps / MAXS > 0 ? steps / MAXS : 1;
     if (animate) printf("\033[2J");
+    int worlds = 1, down = 0; double born = 0;     /* -d: the worlds that form one after another */
+    if (DRIFT > 0) printf("world 1 from t 0: void %.4f noise %.4f\n", VOID_RELIEF, NOISE);
 
     for (; step < steps; step++) {
         now = step * dt;
@@ -191,6 +196,18 @@ int main(int argc, char **argv) {
                 else make(nx, ny, half);
                 dead_since[ny][nx] = -1;
             }
+        if (DRIFT > 0) {                                  /* a world that does not hold forms again as another set */
+            int active = 0;
+            for (int y = 0; y < N && !active; y++) for (int x = 0; x < N; x++) if (at[y][x] && at[y][x]->alive) { active = 1; break; }
+            if (!active && !down) { down = 1; printf("  collapsed at t %.0f, lived %.0f\n", now, now - born); }
+            if (active && down) {
+                down = 0; born = now; worlds++;
+                double g1 = sqrt(-2 * log(rnd() + 1e-12)) * cos(6.283185307 * rnd());
+                double g2 = sqrt(-2 * log(rnd() + 1e-12)) * cos(6.283185307 * rnd());
+                VOID_RELIEF *= exp(DRIFT * g1); NOISE *= exp(DRIFT * g2);
+                printf("world %d from t %.0f: void %.4f noise %.4f\n", worlds, now, VOID_RELIEF, NOISE);
+            }
+        }
         if (step % every_s == 0 && nh < MAXS) hist[nh++] = count();   /* the top node's view: all material */
         if (rec && step % every == 0) {              /* per place: -1 void, -2 inert, else pressure */
             float f[N * N + 1];
@@ -244,6 +261,7 @@ int main(int argc, char **argv) {
         putchar(" _.-~=*#"[hist[i] * 7 / hi]);
     }
     if (rec) fclose(rec);
+    if (DRIFT > 0 && !down) printf("world %d still holds at the end, after %.0f\n", worlds, tmax - born);
     printf("\n\nwhole %s (conduct %.3g), void %.3g, noise %.3g", whole ? "on" : "off", whole_conduct, VOID_RELIEF, NOISE);
     if (whole) printf(", whole's pressure %.3g", world->u[0].p);
     printf("\n");

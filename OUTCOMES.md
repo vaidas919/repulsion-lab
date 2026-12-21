@@ -190,6 +190,20 @@ So there is a sign of a next level: the L acts as the joiner, and the bar doesn'
 python3 scripts/level2.py world.bin 128 10
 ```
 
+## 18. Worlds that form again as another set keep wandering
+
+The edgeless universe, with material lasting about 300 units. Each time the world forms again, it does so as another set: void and noise take a small random step from the last world's values (`-d`). Nothing searches; a world that held would simply stop the wandering.
+
+None held. Over 40,000 units of time, three universes formed 19, 99 and 108 worlds. One wandered to strong void, where each world lived about 3,500 units. The other two wandered to weak void and noise, where each lived about 150.
+
+At fixed settings, lifetime grows with the void but never becomes endless: about 270 to 830 units at void 0.1, about 2,100 at 0.2, about 3,800 at 0.4, about 4,800 at 0.8 and about 6,600 at 1.6. Every world collapsed.
+
+So without an edge, no set holds: inert material always fills the world in the end. The wandering has no resting place, but a universe that drifts into long-lived sets spends most of its time there. That happens without any goal, only because those worlds last.
+
+```sh
+./kaleido -s 1 -t 40000 -v 0.07 -z 0.02 -g 0.5 -w -D 300 -d 0.3
+```
+
 ## Withdrawn
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.
