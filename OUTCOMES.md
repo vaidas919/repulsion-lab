@@ -1,0 +1,105 @@
+# Outcomes
+
+Never asked for, but inescapable.
+
+Each entry is something no line of code asks for. It comes out of the rules in [the fundamentals](https://github.com/vaidas919/repulsion-model) and the lab's worlds. Every entry can be reproduced with the command given.
+
+Rules that were written in directly are not outcomes, and are not listed here.
+
+## 1. A Mandelbrot shape from one seed
+
+One seed is fed back into itself. Its neighbours that escape die, and those that stay bounded live and spread. When growth stops, what remains is the Mandelbrot set. No shape was drawn.
+
+```sh
+./genesis -a
+```
+
+## 2. A root and a shoot, then stillness
+
+A seed at the soil surface grows one cell into the soil and one into the light, then stops. Nothing says "make a root" or "make a shoot". Growth only answers a problem (premise 14). Once water and light are both reached, nothing is wrong, so nothing moves.
+
+```sh
+./life -s 1 -n 20000 -r 20000
+```
+
+## 3. A robot finds the light, a robot without deliberation does not
+
+Both robots have the same body, sensor and field of grass. The one that steers by null's deliberation reaches the light and stops in 200 of 200 fields. The control robot, turning at random, reaches it in 0 of 200. Nothing tells it where the light is.
+
+Note: its sensor responds to change in light, not level. That was a design choice for the world, and it is what makes steering possible.
+
+```sh
+./robot -n 200
+```
+
+## 4. Sharing a light
+
+Several robots, one light. Without touch, the first to arrive take the light and the rest escape. With touch, far more robots fit: they gather into one group, and those in full light pass relief to the rest. Nobody is told to group or to share.
+
+```sh
+./robots -m       # without touch
+./robots -m -t    # with touch
+```
+
+## 5. The wind decides which side of a continent lives
+
+Only two things are given: a north-south temperature gradient and one wind direction. Moisture is not given. It comes out of air crossing the sea and the land. With a westerly wind, the west lives and the east dries. Flip the wind and the map flips. Warm the north and it comes alive.
+
+```sh
+./continent -w 270
+./continent -w 90
+```
+
+## 6. A suffering creature drags its world down
+
+In a world where creature and ground are one set, a creature that cannot find light pours its pressure into the ground it stands on. The ground darkens past the darkest it can be, and the whole world escapes.
+
+```sh
+./one -s 1
+```
+
+## 7. Two ends and no middle
+
+A closed world grown from one seed ends in one of two ways. Either a tiny cluster settles at null and stays, or growth fills every place, burns out, and leaves only inert material. No mid-sized world forms and holds.
+
+```sh
+./kaleido -s 1          # settles small
+./kaleido -s 2 -z 0.2   # collapses
+```
+
+## 8. Material outlasts the activity that made it
+
+When activity stops, the material stays and holds its place. A collapsed world is still full of material long after nothing in it is active.
+
+```sh
+./kaleido -s 2 -z 0.2 -t 3000
+```
+
+## 9. A world that affects itself survives more often
+
+When a world's whole holds the sum of its parts and hands pressure back to them, a quiet world that used to burn out (seed 2) settles instead.
+
+```sh
+./kaleido -s 2 -n    # without the whole: burns out
+./kaleido -s 2       # with the whole: settles
+```
+
+## 10. Crowded sets thin themselves out, and the edges survive
+
+Twenty small plants, each its own set, side by side. When one's relief is its neighbours' pressure, the middle ones, squeezed from both sides, stop first. The two at the ends, each paying only one neighbour, survive. Between them lies a strip of inert material. It is the same in every seed.
+
+```sh
+./compose sets/sets.kv sets/worlds/twenty-crowded-exchange.kv -r
+```
+
+## 11. A set is the boundary of cooperation
+
+Inside one set, parts share relief and nobody pays. Between sets, one's relief is another's pressure. Three plants inside one set all hold. The same three as separate, touching sets would squeeze each other.
+
+```sh
+./compose sets/sets.kv sets/worlds/three-together.kv
+```
+
+## Withdrawn
+
+- **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.
