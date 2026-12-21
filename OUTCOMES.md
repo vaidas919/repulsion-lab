@@ -231,6 +231,25 @@ This is expected. In this model, the Mandelbrot set is not a picture of a world.
 python3 scripts/mandel.py world.bin 128 material
 ```
 
+## 21. A translation: hieroglyphs read by their outcome
+
+A hieroglyph is an outcome, so it can be mapped by what goes with it. Every hieroglyph of up to 12 pieces in three 128-wide worlds was followed from appearing to ending. For each one, the script noted its typical pressure, how long it held, and what its places held just after: a larger hieroglyph (joined), smaller ones (split), inert material, or void. The sheet `media/hieroglyphs-by-outcome.png` places each hieroglyph by pressure (across) and life (up).
+
+Almost everything ends by joining. Every common hieroglyph joins a larger one in 81 to 100% of cases. Almost none splits, and none ends in void. Material builds material.
+
+Pressure and life separate clearly. Single pieces carry the most pressure (median 0.39, fresh from division) and live about 3 units. The long-lived hieroglyphs all sit at null (0.05, the base pressure):
+
+- the S of four: median life 212, seen 93 times
+- the C of five: life 152
+- the V of five, the same shape that survived in the corners in outcome 13: life 140
+- the L of four: life 74, seen 219 times
+
+No long-lived hieroglyph is under pressure. In these worlds, holding and being at null are one thing.
+
+```sh
+python3 scripts/translate.py 128 media/hieroglyphs-by-outcome.png world1.bin world2.bin world3.bin
+```
+
 ## Withdrawn
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.
