@@ -27,6 +27,7 @@
  *
  * Usage: ./kaleido [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file]
  *   -f  record every frame's numbers to a file (float32: time, then one value per place)
+ *   -g  the void fluctuates: chance per unit time that a piece of material appears in an empty place
  *   -n  no whole: the top node is empty (the string does not affect itself)
  *   -c  how readily the whole exchanges with each part (default 0.02)
  */
@@ -42,6 +43,7 @@
 #define BOUND 50.0
 static double VOID_RELIEF = 0.04;   /* share of pressure handed into the void per empty side, per unit time */
 static double NOISE = 0.02;         /* size of the random push each step */
+static double SPONTANEOUS = 0;      /* -g: chance per unit time that the void itself fluctuates into a piece of material */
 static double DECAY = 1e12;         /* time inert material takes to dissolve: far beyond any run.
                                        Material outlasts the activity that made it. */
 static double dead_since[N][N];
@@ -101,7 +103,7 @@ int main(int argc, char **argv) {
     int c, seed = 1, animate = 0, every = 50;
     FILE *rec = NULL;          /* -f: record the numbers of every frame (no pictures: only values) */
     double tmax = 2000;
-    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:")) != -1) {
+    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:")) != -1) {
         if (c == 'n') whole = 0;
         else if (c == 'c') whole_conduct = atof(optarg);
         else if (c == 's') seed = atoi(optarg);
@@ -111,8 +113,9 @@ int main(int argc, char **argv) {
         else if (c == 'v') VOID_RELIEF = atof(optarg);
         else if (c == 'z') NOISE = atof(optarg);
         else if (c == 'D') DECAY = atof(optarg);
+        else if (c == 'g') SPONTANEOUS = atof(optarg);
         else if (c == 'f') rec = fopen(optarg, "wb");
-        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file]\n", argv[0]); return 1; }
+        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation]\n", argv[0]); return 1; }
     }
     srand((unsigned)seed);
     world = node_new("world", NULL);
@@ -159,6 +162,15 @@ int main(int argc, char **argv) {
             }
         engine_step(world, &CHEM, dt);
 
+        /* the string is never still: the void itself may fluctuate into material */
+        if (SPONTANEOUS > 0 && rnd() < SPONTANEOUS * dt) {
+            int x = rand() % N, y = rand() % N;
+            if (is_void(x, y)) {
+                if (at[y][x]) { at[y][x]->alive = 1; unit_init(&at[y][x]->u[0], &CHEM, 0.5); }
+                else make(x, y, 0.5);
+                dead_since[y][x] = -1;
+            }
+        }
         /* forming: a node under tension divides into an empty neighbouring place */
         for (int y = 0; y < N; y++)
             for (int x = 0; x < N; x++) {

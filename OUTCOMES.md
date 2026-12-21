@@ -6,6 +6,8 @@ Each entry is something no line of code asks for. It comes out of the rules in [
 
 Rules that were written in directly are not outcomes, and are not listed here.
 
+The shapes a world's material settles into are called hieroglyphs: what worlds write, without any words. "Shape" is kept for the triangle view that humans look at.
+
 ## 1. A Mandelbrot shape from one seed
 
 One seed is fed back into itself. Its neighbours that escape die, and those that stay bounded live and spread. When growth stops, what remains is the Mandelbrot set. No shape was drawn.
@@ -100,22 +102,35 @@ Inside one set, parts share relief and nobody pays. Between sets, one's relief i
 ./compose sets/sets.kv sets/worlds/three-together.kv
 ```
 
-## 12. Shapes that belong to the set, not to a choice
+## 12. Hieroglyphs that belong to the set, not to a choice
 
 Every combination of the closed world's constants is one point, tested for boundedness like a point of the Mandelbrot set. Of 540 worlds (90 points, 6 seeds each), 385 stay bounded. The boundary is sharp: where the void relieves strongly, every world holds; where it relieves weakly, every world collapses.
 
-The bounded worlds settle into a few small shapes. Rotated or mirrored copies count as one shape:
+The bounded worlds settle into a few small hieroglyphs. Rotated or mirrored copies count as one:
 
 - three pieces in an L: 28% of bounded worlds, across 19 of 30 points
 - two pieces in a bar: 27%, across 20 of 30 points
 - one piece: 16%, across 10 of 30 points
-- every other shape: 2 to 6% each
+- every other hieroglyph: 2 to 6% each
 
-The L and the bar belong to the set. Larger shapes, such as the six-piece one turned into triangles in `media/shape.obj`, do occur, but only at a few points of the constants.
+The L and the bar belong to the set. Larger hieroglyphs, such as the six-piece one turned into triangles in `media/shape.obj`, do occur, but only at a few points of the constants.
 
 ```sh
 python3 scripts/shapes_map.py 6
 ./kaleido -s 6 -t 60 -e 2 -f shape.bin && python3 scripts/shape.py export shape.bin shape
+```
+
+## 13. Many hieroglyphs, then the same one in every corner
+
+When the void itself fluctuates, so that material now and then appears in an empty place, one universe holds many hieroglyphs at once. About 50 coexist at the peak, and 289 appear over the run, of 153 kinds. They are intermittent. Single pieces last about 5 time units, the bar about 35, the L about 85, and larger ones about 110. Then the universe fills, burns out and turns to inert material.
+
+What survives is four hieroglyphs, and they are all the same: a five-piece V, one wrapped around each corner of the world. Corners are where the edge of the world still gives relief on two sides. Nothing places them, and nothing asks for symmetry.
+
+Note: the edge of the world counting as void is part of the setup, and it is what holds them.
+
+```sh
+./kaleido -s 1 -t 3000 -v 0.07 -z 0.02 -g 0.5 -e 50 -f universe.bin
+python3 scripts/census.py universe.bin
 ```
 
 ## Withdrawn
