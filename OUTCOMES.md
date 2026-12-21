@@ -204,6 +204,21 @@ So without an edge, no set holds: inert material always fills the world in the e
 ./kaleido -s 1 -t 40000 -v 0.07 -z 0.02 -g 0.5 -w -D 300 -d 0.3
 ```
 
+## 19. Sensing across the gap makes no atoms, so far
+
+One rule added for all material alike, with no piece or shape on its own: a piece senses pieces one empty place away (across a gap or corner to corner). Pressure goes from the one under more pressure to the one at rest (`-r`). In the 128-wide edgeless world, lone hieroglyphs and arrangements of them were followed over time at sensing strengths 0, 0.5 and 2.
+
+No arrangement held. At every strength, arrangements last a median of 2 to 3 time units. The longest-lived units are still single hieroglyphs of 4 to 6 pieces, with median lives of about 50 to 150 units.
+
+Sensing did not reliably make the world live longer either. Across five strengths and two seeds, the first time the world went fully inert ranged from about 960 to 2,200 units, with no order by strength.
+
+So in this world, handing pressure to a resting neighbour does not by itself build lasting structures. Atoms, if they come, need conditions this world does not yet give them time for.
+
+```sh
+./kaleido -s 1 -t 1500 -v 0.07 -z 0.02 -g 0.5 -w -D 1000 -r 0.5 -e 10 -f world.bin   # N set to 128
+python3 scripts/atoms.py world.bin 128
+```
+
 ## Withdrawn
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.
