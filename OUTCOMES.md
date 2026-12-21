@@ -575,6 +575,25 @@ So a release that cannot be watched can still be read, closely, from its second 
 ./kaleido -s 1 -t 40000 -v 0.07 -z 0 -g 0.5 -w -D 1000 -e 100 -f long.bin
 ```
 
+## 42. Engines of releases: the firing order is in the harmonics
+
+Three engines built from the fundamentals' units (`src/engine_v.c`). Each cylinder is a unit that holds need for 300 degrees and releases it at its firing angle (outcome 33), over a 720-degree cycle as in a 4-stroke engine. All cylinders give their work to one crank, and the crank's work is read once per degree for 38 cycles and split into engine orders (beats per crank turn).
+
+| engine | firing | where the crank's beat sits | unevenness of the crank's work |
+|---|---|---|---|
+| inline six | every 120 degrees | 3rd order (64%), a little 6th, nothing below 3 | 0.51 |
+| flat-plane four | every 180 degrees | 2nd order (56%) and 4th | 0.66 |
+| crossplane four (as in Yamaha's YZF-R1) | 270, 180, 90, 180 degrees | half orders 0.5, 1.5 and 2.5, and 4th; nothing at orders 1 to 3 | 0.79 |
+
+These are the known characters of the real engines: the six's even releases cancel everything but its firing order, and the crossplane's uneven releases put their energy into half orders. The model reaches them with nothing but held need and its release.
+
+So the timing of the releases can be read entirely from what the crank receives. The spectrum carries the firing order without anything inside a cylinder being watched.
+
+```sh
+./engine_v 40 0 120 240 360 480 600 > six.txt   # cycles, then each cylinder's firing angle
+./engine_v 40 0 270 450 540 > crossplane.txt
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.
