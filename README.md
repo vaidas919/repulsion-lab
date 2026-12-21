@@ -20,7 +20,7 @@ The fundamentals are a pinned, read-only submodule in `fundamentals/`. The lab b
 | `src/robot.c` | A robot with a light sensor crossing grass blades to reach light, on the same engine, beside a control robot with no deliberation. |
 | `src/robots.c` | Several robots, one light. Each world works only if every pressure stays bounded. Maps worlds that work over robots and light, with touch off or on. |
 | `src/one.c` | A creature and its environment as one set: sun, ground and creature are all engine nodes. Light spreads through the ground by handover. `-a` animates it. |
-| `src/kaleido.c` | A closed world: one seed forms its own material, views itself through mirror links, and either settles or decays. Material outlasts the activity that made it. `-a` animates it. |
+| `src/kaleido.c` | A closed world: one seed forms its own material; the whole, held by the top node, affects every part and every part affects it. It either settles or decays. Material outlasts the activity that made it. `-a` animates it. |
 | `src/null.c` | A thriving plant is null: one set, four coarse conditions, no shape. Reports distance from null. |
 | `scripts/nullmap.py` | Maps distance from null for every world in a null level file. |
 | `src/life.c` | Nodes built from the unit alone, in an open world of soil, water and sun. |
