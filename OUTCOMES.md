@@ -462,6 +462,65 @@ So under natural conditions every unit beats, and its need sets how: how often i
 
 A unit with no flux at all was also run, and it settles at one pressure without vibrating. That is not a natural condition: null is never null (premise 13), so it says nothing about the model. It only confirms that the beat is the flux, carried by each unit according to its need.
 
+## 36. The flux arises from the world itself
+
+Until now every piece got a small random push each step (`-z`). That push is ours: nothing in the world chooses it. So two 128-wide edgeless worlds were run with it set to zero (`-z 0`), everything else as before, and their stable hieroglyphs measured as in outcome 29.
+
+The hieroglyphs still beat:
+
+| | seed 1 | seed 2 |
+|---|---|---|
+| stable hieroglyphs | 617 | 394 |
+| frequency, lowest to highest need | 0.23 to 0.18 | 0.19 to 0.10 |
+| need and frequency | -0.47 | -0.69 |
+| need and work per wave | +0.78 | +0.63 |
+
+The beat is slower than with the push (0.10 to 0.23 waves per unit of time, against about 0.33), and its waves rise and settle over 2 to 7 units instead of about 1.5. It is not the flicker of a random push: it is a rhythm of the world's own, from pieces dividing, handing pressure on, gaining and losing empty sides as their neighbours come and go, and the whole acting on every part. And need still sets it.
+
+The only chance left in these worlds is where and when a piece divides, and the void's flicker. Both are the world's own acts, not a push from outside.
+
+So the flux is not arbitrary. It appears from the world as the work needed to avoid null, and each shape carries it by its need. The added push only blurred it into faster noise.
+
+```sh
+./kaleido -s 1 -t 1500 -v 0.07 -z 0 -g 0.5 -w -D 1000 -e 10 -f world.bin   # N set to 128
+python3 scripts/flux.py world.bin 128
+```
+
+## 37. Freak conditions: a census of 120 worlds
+
+120 small edgeless worlds (41 by 41, no added push, material lasting about 1,000) were run for 3,000 units each and searched for rare conditions (`scripts/freaks.py`).
+
+- **Locked:** a living piece whose pressure stays exactly the same for 50 units or more. None, in any world. The flux never freezes a living piece.
+- **Inner:** a living piece with no empty side, inside a living group. Very common. Its neighbours carry its need on to pieces that do have empty sides, so it can live hundreds of units without one empty side of its own; it breaks only when the group around it is gone.
+- **Entombed:** a living piece walled in by inert material only, with no empty side and no living neighbour. In 118 of 120 worlds, about 5 per world, lasting at most 26 units. All 610 ended the same way: 596 broke, and the other 14 were gone when the material around them dissolved. None was freed. They were already at the edge when walled in (median pressure 4.94, with breaking at 5): the last pieces of a burnout, closed in by neighbours that broke first.
+- **Cascades:** moments when a quarter or more of all living pieces stop at once. In every world, about 10 each: the burnouts.
+- **Sealed:** moments with no void anywhere in the world. In every world, as in outcome 25.
+
+So in these worlds, the freak conditions are what burnout leaves behind, not something apart from it. A world holds them all, but under null alone none is spectacular. Pull, still parked, is where the stranger conditions would come from.
+
+```sh
+python3 scripts/freaks.py 41 world1.bin world2.bin ...
+```
+
+## 38. A higher breaking point buys little time and stores a great deal
+
+The blocked unit of outcome 33, held without relief, at four breaking points (the pressure at which it escapes). For each, the longest it can be held, and what it gives back if released just before breaking.
+
+| breaks at | longest it can be held | stored | burst on release | settles in |
+|---|---|---|---|---|
+| 5 | 58 units | 4.7 | 4.7 | 32 units |
+| 50 | 86 units | 48 | 47 | 50 units |
+| 500 | 115 units | 479 | 473 | 67 units |
+| 5,000 | 144 units | 4,793 | 4,735 | 85 units |
+
+Each tenfold rise in the breaking point buys about 29 more units of holding, and ten times as much stored need. Released, almost all of it comes back as work at once, and settling takes longer each time.
+
+So a unit that can hold more does not hold much longer, but what it holds, and what it releases when the block finally gives way, grows by orders of magnitude. And while it holds, nothing shows from outside until the end (outcome 33).
+
+```sh
+./blocked 115 1 500   # held for, seed, breaking point
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.

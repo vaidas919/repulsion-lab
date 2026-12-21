@@ -7,20 +7,21 @@
  * back towards null in the 30 units after release (the burst), how long it takes
  * to settle near null, and whether it broke (escaped) while held.
  *
- * Usage: ./blocked B seed
+ * Usage: ./blocked B seed [escape]   (escape: the pressure at which the unit breaks, 5 by default)
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include "unit.h"
 
-static const Chem CHEM = { 0.08, 0.05, 5.0 };
+static Chem CHEM = { 0.08, 0.05, 5.0 };
 #define VOID_RELIEF 0.07
 #define NOISE 0.02
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s B seed\n", argv[0]); return 1; }
     double B = atof(argv[1]); srand((unsigned)atoi(argv[2]));
+    if (argc > 3) CHEM.escape = atof(argv[3]);
     double dt = 0.1, t = 0, stored = 0, burst = 0, settled = -1;
     Unit u; unit_init(&u, &CHEM, CHEM.base);
     for (; t < 100 + B + 400 && u.alive; t += dt) {
