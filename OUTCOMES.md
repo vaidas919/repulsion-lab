@@ -560,6 +560,21 @@ The pieces break together because the recursion has made them equal: the whole g
 ./field 0.085 1 0 4000 5 > /dev/null      # the whole cut off
 ```
 
+## 41. Harmonics: reading a release we cannot watch
+
+When a world's energy is released, what we can count stops. So the release has to be read from what follows. Three small edgeless worlds (41 by 41, no added push, material lasting about 1,000) were run for 40,000 units each: about 34 cycles of forming, burning out and dissolving. The amount of active material over time was split into its frequencies.
+
+- All three have the same fundamental: one cycle every 1,143 units.
+- Above it sit harmonics at 2, 3, 4, 5 and 6 times that frequency, each 55 to 2,000 times stronger than the background, each weaker than the one before (in seed 1: 0.84, 0.62, 0.41, 0.24 and 0.13 of the fundamental).
+
+Any pattern that repeats as a short burst and a long silence makes harmonics, so their presence alone is no surprise. What they carry is the shape of the burst: the faster they fade, the longer the burst. Read from the harmonics alone, the burst spreads over 44 to 49 units. Measured directly, cycle by cycle, it spreads over 38 to 39 units. The reading from the harmonics comes out 15 to 25% long, likely because the cycles do not repeat exactly, which blurs the higher harmonics.
+
+So a release that cannot be watched can still be read, closely, from its second and n-th order effects.
+
+```sh
+./kaleido -s 1 -t 40000 -v 0.07 -z 0 -g 0.5 -w -D 1000 -e 100 -f long.bin
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.
