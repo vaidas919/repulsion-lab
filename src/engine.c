@@ -40,6 +40,8 @@ void node_link(Node *a, Node *b) {
     push(&b->near, &b->nnear, &b->capn, a);
 }
 
+void node_clear_links(Node *n) { n->nnear = 0; }
+
 double node_max_p(const Node *n) {
     double m = 0;
     for (int i = 0; i < n->nu; i++)

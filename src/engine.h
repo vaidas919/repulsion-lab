@@ -42,6 +42,7 @@ Node  *node_new(const char *key, Node *parent);
 int    node_unit(Node *n, const Chem *c, const char *ukey, double p);   /* returns unit index */
 int    node_ui(const Node *n, const char *ukey);                        /* unit index or -1 */
 void   node_link(Node *a, Node *b);                                     /* make two nodes touch */
+void   node_clear_links(Node *n);                                       /* n touches nothing (for moving nodes) */
 double node_max_p(const Node *n);                                       /* highest unit pressure */
 
 /* Feedback for the whole tree: feel, hand over, escape. Same for every node. */
