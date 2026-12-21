@@ -4,3 +4,4 @@ life
 *.o
 .DS_Store
 data/
+null

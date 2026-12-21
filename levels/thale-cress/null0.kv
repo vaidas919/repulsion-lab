@@ -1,0 +1,26 @@
+# Thale cress (Arabidopsis thaliana), null map level 0.
+# A thriving plant is null: no shape, no height. One set, four coarse conditions.
+#
+# Nulls come from published standard indoor conditions (see level0.kv for sources):
+#   light 125 umol/m2/s (middle of 100-150), 22 C, 16 h photoperiod, 60-75% RH.
+# Widths are guesses: how far from null a condition still relieves pressure.
+# Soil and air humidity can be wrong both ways (too dry, waterlogged; too dry, too damp).
+
+soil        => [0.1, 0.25, 0.5, 0.75, 1.0]    # soil humidity, dry to waterlogged
+air         => [0.2, 0.4, 0.65, 0.8, 0.95]    # relative air humidity
+temp        => [10, 14, 18, 22, 26, 30]       # degrees C
+light       => [0.17, 0.33, 0.67, 0.83, 1.0]  # share of 150 umol/m2/s
+
+soil_null   => 0.5      # moist (our guess)
+air_null    => 0.65     # between 60% and 75% RH
+temp_null   => 22
+light_null  => 0.83     # 125 umol/m2/s
+
+soil_w      => 0.4
+air_w       => 0.35
+temp_w      => 8
+light_w     => 0.6
+
+photoperiod => 16
+warm        => 10       # days before measuring
+days        => 10       # days measured

@@ -14,6 +14,8 @@ The fundamentals are a pinned, read-only submodule in `fundamentals/`. The lab b
 
 | Program | What it is |
 |---|---|
+| `src/null.c` | A thriving plant is null: one set, four coarse conditions, no shape. Reports distance from null. |
+| `scripts/nullmap.py` | Maps distance from null for every world in a null level file. |
 | `src/life.c` | Nodes built from the unit alone, in an open world of soil, water and sun. |
 | `src/genesis.c` | One seed, fed back into itself. What stays bounded survives. |
 | `src/model.c` | The first ladybird, with hand-written rules. |
@@ -33,6 +35,7 @@ make            # build everything
 ./ladybird      # the ladybird, Ctrl-C prints the mesh
 make facts      # gather open flower facts into data/facts/
 make sweep      # run every world in levels/level0.kv
+make nullmap    # map thale cress conditions by distance from null
 ```
 
 ## Levels
