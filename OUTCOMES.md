@@ -292,6 +292,8 @@ To let a person take in a whole world at a glance, each world's translated pictu
 
 Each world then shows a character of its own. Ours and the world with an edge are rings of open shapes (the ones that hold) laced with compact ones, until large masses take over and leave inert material behind. The noisy world sits inert for long stretches, then blooms all at once. The strong-void world stays a fine scatter of single pieces and small compact shapes the whole time.
 
+In the noisy world, at about 0:18 to 0:20 of the video (t about 1080 to 1170), the old inert material dissolves and a new world opens inside it. Through the kaleidoscope, that opening takes the Mandelbrot form: a round body with bulbs and thin filaments reaching out. The sixfold symmetry is the mirrors'; the body, the bulbs and the filaments in each wedge are the world's. The material itself never took this form (outcome 20). Here the form is the border where a new world opens inside an old one, the place where one set gives way to the next.
+
 ```sh
 python3 scripts/render_kaleidoscope.py full 128 media/hieroglyphs.csv media/four-worlds-kaleidoscope.mp4 "ours=a.bin" "with an edge=b.bin" ...
 ```
