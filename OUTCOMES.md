@@ -144,6 +144,25 @@ So the corner hieroglyphs of outcome 13 were held by the edge. Once inert materi
 python3 scripts/census.py wrapped.bin
 ```
 
+## 15. A world forms again after its material goes
+
+The edgeless universe of outcome 14, but material lasts a long time, not forever. Each world forms, burns out and stays as material. When the material dissolves, the void returns, and a new world forms in it. The new one often starts while the last of the old material is still going.
+
+How often this happens depends only on how long the material lasts. Over 20,000 units of time:
+
+- material lasting about 300: 44 worlds
+- material lasting about 1,000: 18 worlds
+- material lasting about 3,000: 7 worlds
+
+Each world is active for only a few hundred units. Most of the time, only material remains.
+
+With material lasting about 1,000, all 18 worlds wrote the same small hieroglyphs: single pieces, bars, straight and L-shaped threes, fours and fives. This is weak evidence on its own, because small shapes appear easily in any crowded grid. The stronger point is that no world was ever empty of them.
+
+```sh
+./kaleido -s 1 -t 4600 -v 0.07 -z 0.02 -g 0.5 -w -D 1000 -e 2 -f cycles.bin
+python3 scripts/render_cycles.py full cycles.bin media/a-world-that-forms-again.mp4
+```
+
 ## Withdrawn
 
 - **A cycle in the whole.** It was reported once from the closed world, seen only from the top. On checking, the correlation never came back after falling. The detector had been reporting its own starting point. There is no cycle in any run so far.
