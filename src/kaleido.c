@@ -33,6 +33,8 @@
  *   -X  at the given time, take the energy out of a square patch where pressure is highest (its pieces drop to null)
  *   -H  nested wholes: the world holds four quarters, each holds four smaller parts, and so on down to
  *       blocks of 2 by 2 places; tension travels between them one level at a time
+ *   -2  two worlds on top of each other (left and right halves of the grid), the second with this void relief
+ *   -k  how strongly the two layers sense each other, place over place
  *   -Q  one world of four regions, each with the settings of one earlier world, all sharing their borders
  *   -d  each time the world forms again, it does so as another set: void and noise take a small random step
  *   -n  no whole: the top node is empty (the string does not affect itself)
@@ -60,9 +62,16 @@ static int    nlevels = 0;
 static double DRAIN_AT = -1;        /* -X: at this time, energy is taken out of a patch: its pieces drop to null */
 static int    QUAD = 0;            /* -Q: one world, four regions with other settings, sharing their borders */
 static double VR[N][N], NZ[N][N];   /* void relief and noise, place by place */
+static int    LAYERS = 0;          /* -2: two worlds lying on top of each other: the left half and the right half of the grid */
+static double RELIEF_B = 0.07;     /* -2 value: the void relief of the second layer */
+static double COUPLE = 0;          /* -k: a piece senses the piece directly above or below it; pressure passes from higher to lower */
 static int region(int x, int y) { return (y >= N / 2) * 2 + (x >= N / 2); }
 /* one step from (x,y): 0 where the world ends here. With -Q, the region "with an edge" does not wrap round. */
 static int step_to(int x, int y, int dx, int dy, int *ox, int *oy) {
+    if (LAYERS) {                                 /* each layer is its own edgeless world */
+        int L = N / 2, half = x >= L;
+        *ox = half * L + ((x - half * L + dx) % L + L) % L; *oy = ((y + dy) % N + N) % N; return 1;
+    }
     int nx = x + dx, ny = y + dy;
     if (nx < 0 || ny < 0 || nx >= N || ny >= N) {
         if (!WRAP || (QUAD && region(x, y) == 1)) return 0;
@@ -136,7 +145,7 @@ int main(int argc, char **argv) {
     int c, seed = 1, animate = 0, every = 50;
     FILE *rec = NULL;          /* -f: record the numbers of every frame (no pictures: only values) */
     double tmax = 2000;
-    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:wd:r:QX:H")) != -1) {
+    while ((c = getopt(argc, argv, "nc:s:t:ae:v:z:D:f:g:wd:r:QX:H2:k:")) != -1) {
         if (c == 'n') whole = 0;
         else if (c == 'c') whole_conduct = atof(optarg);
         else if (c == 's') seed = atoi(optarg);
@@ -153,13 +162,15 @@ int main(int argc, char **argv) {
         else if (c == 'Q') { QUAD = 1; WRAP = 1; }
         else if (c == 'X') DRAIN_AT = atof(optarg);
         else if (c == 'H') NESTED = 1;
+        else if (c == '2') { LAYERS = 1; WRAP = 1; RELIEF_B = atof(optarg); }
+        else if (c == 'k') COUPLE = atof(optarg);
         else if (c == 'f') rec = fopen(optarg, "wb");
-        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w] [-d drift] [-r sense] [-Q] [-X time] [-H]\n", argv[0]); return 1; }
+        else { fprintf(stderr, "usage: %s [-n] [-c conduct] [-s seed] [-t time] [-a] [-e every] [-v void_relief] [-z noise] [-D decay_time] [-f file] [-g fluctuation] [-w] [-d drift] [-r sense] [-Q] [-X time] [-H] [-2 relief_b] [-k couple]\n", argv[0]); return 1; }
     }
     srand((unsigned)seed);
     for (int y = 0; y < N; y++)
         for (int x = 0; x < N; x++) {
-            VR[y][x] = VOID_RELIEF; NZ[y][x] = NOISE;
+            VR[y][x] = (LAYERS && x >= N / 2) ? RELIEF_B : VOID_RELIEF; NZ[y][x] = NOISE;
             if (QUAD) {
                 static const double QV[4] = {0.07, 0.07, 0.03, 0.8}, QZ[4] = {0.02, 0.02, 0.2, 0.02};
                 VR[y][x] = QV[region(x, y)]; NZ[y][x] = QZ[region(x, y)];
@@ -188,7 +199,8 @@ int main(int argc, char **argv) {
         }
     }
     for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) dead_since[y][x] = -1;
-    make(C, C, 0.5);                                   /* one seed */
+    if (LAYERS) { make(N / 4, C, 0.5); make(3 * N / 4, C, 0.5); }   /* one seed in each layer */
+    else make(C, C, 0.5);                              /* one seed */
 
     double dt = 0.1;
     long steps = (long)(tmax / dt), step = 0;
@@ -228,6 +240,15 @@ int main(int argc, char **argv) {
             }
         /* sensing across the gap: the same rule for every piece of material, no piece and no shape on its own.
            A piece under more pressure senses a piece at rest one empty place away, and its relief lands there. */
+        if (LAYERS && COUPLE > 0)                       /* the two layers sense each other, place over place */
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N / 2; x++) {
+                    Node *a = at[y][x], *b = at[y][x + N / 2];
+                    if (!a || !b || !a->alive || !b->alive) continue;
+                    Node *hi = a->u[0].p > b->u[0].p ? a : b, *lo = hi == a ? b : a;
+                    double flow = fmin(COUPLE * (hi->u[0].p - lo->u[0].p) * 0.5 * dt, unit_take_limit(&hi->u[0], &CHEM));
+                    if (flow > 0) { hi->contact[0] -= flow; lo->contact[0] += flow; }
+                }
         if (SENSE > 0)
             for (int y = 0; y < N; y++)
                 for (int x = 0; x < N; x++) {
@@ -264,8 +285,9 @@ int main(int argc, char **argv) {
         }
 
         /* the string is never still: the void itself may fluctuate into material */
+        for (int layer = 0; layer < (LAYERS ? 2 : 1); layer++)
         if (SPONTANEOUS > 0 && rnd() < SPONTANEOUS * dt) {
-            int x = rand() % N, y = rand() % N;
+            int x = LAYERS ? layer * (N / 2) + rand() % (N / 2) : rand() % N, y = rand() % N;
             if (is_void(x, y)) {
                 if (at[y][x]) { at[y][x]->alive = 1; unit_init(&at[y][x]->u[0], &CHEM, 0.5); }
                 else make(x, y, 0.5);

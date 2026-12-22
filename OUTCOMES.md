@@ -594,6 +594,20 @@ So the timing of the releases can be read entirely from what the crank receives.
 ./engine_v 40 0 270 450 540 > crossplane.txt
 ```
 
+## 43. A fuel mass in the worlds' material ignites from the inside, all at once
+
+A round mass of mixture in open void, with no walls (`src/burn.c`), in the worlds' own material: pressure grows on its own (0.08), each empty side gives relief (0.07), pressure passes between touching pieces, and broken pieces become inert. One lab rule is added for the mixture: when a piece breaks, what it held passes in equal shares to the places around it.
+
+- No mass holds still, at any size from 20 to 90 places across. Its inner pieces have no empty side and get no relief, so they grow together and all reach breaking in the same step, at t 57.7: exactly the time the material takes to grow from null to breaking. In a mass 40 across, 3,381 of 5,025 pieces break in that one step; the edge rings, which had relief, follow inward over a few steps, and about 3% at the very edge survive.
+- Stored charge only brings it forward: first breaks at t 29 with a charge of 0.5, t 20 with a charge of 1.
+- A spark cannot start a front: a quarter of one release does not break a neighbour, so the spark burns alone, and the mass still goes on its own later.
+
+So in this material, fuel is a held mass that releases from the inside all at once, like outcome 40, not a front travelling out from a spark. A mixture that waits quietly until lit would need a material that does not grow at null: another constant from chemistry.
+
+```sh
+BURN_STEP=1 ./burn 0.05 40 0 800 > burn.txt   # charge, radius, spark, time
+```
+
 ## Withdrawn
 
 - **Outcome 22, first version.** It said the hieroglyphs split into two groups: shapes that fill their box (the single piece, the bar and the square) and everything else. That split came from a rounding error when shapes were centred: a shape of even width or height lost places, so those three looked identical. Corrected above.
