@@ -1,0 +1,4 @@
+real      time strength 0.563 0.251 0.397 0.209   births vs the real feed's timing 0.648 0.657 0.645 0.644
+shuffled  time strength 0.137 0.175 0.444 0.517   births vs the real feed's timing -0.004 0.016 0.016 0.015
+P1 our world forms from the unstable worlds alone, with a line of becoming: FAIL
+P2 its births keep the unstable worlds' timing (and the shuffled feed's do not): PASS

@@ -1,0 +1,1 @@
+/tmp/p18/w_0.5_4.bin  kept 3198  time strength 0.938  space strength 0.037  control time strength 0.628

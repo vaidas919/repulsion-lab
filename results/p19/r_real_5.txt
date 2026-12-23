@@ -1,0 +1,1 @@
+/tmp/p19/w_real_5.bin  kept 1598  time strength 0.397  space strength 0.046  control time strength 0.328

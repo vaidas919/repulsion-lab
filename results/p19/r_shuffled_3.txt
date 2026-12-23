@@ -1,0 +1,1 @@
+/tmp/p19/w_shuffled_3.bin  kept 1697  time strength 0.137  space strength 0.034  control time strength 0.389

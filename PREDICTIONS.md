@@ -688,3 +688,96 @@ The score, as `scripts/p17_score.py` gives it, is in `results/p17/score.txt`; ea
 **Claude's interpretation, marked as such.** The tree is real, but it grows from the roots up: many foundation pieces converge into fewer, larger shapes, as roots join into a trunk, rather than one stem branching into variants. Its form holds across sizes, which is the dimension point again: one form at more than one scale.
 
 **Seen afterwards, in the video of seed 7 at 64 wide (`media/a-tree-that-grows-from-its-roots.mp4`), stated so the interpretation above is read with it.** That world filled and collapsed within the run: every place was empty by t 511. Most of its joins came as it filled, from about t 400, when each layer's shapes ran together into one body shortly before it emptied. So the joining measured here is largely the world filling up before it collapses; the other P17 worlds were not checked for this.
+
+## P18. Time from fluctuation, within a window
+
+**Written before the runs.** The worlds are recorded after this is written. The measure, runner, scorer and this text are fingerprinted before running.
+
+**Idea, from the model's author.** The fluctuations could be time.
+
+**Seen before this was written (one seed each, 8 dimensions, `media/placed-by-the-world.mp4`).** Laid out by its own relations (places near the places they beat with), the 8D world drew itself as one line that followed the order places came alive (0.841), not where they sit in the 8 dimensions (0.009). With no fluctuation the seed never divided and no world formed; with fluctuation 1.0 the line was gone (0.173).
+
+**Worlds.** The 8-dimensional world (`src/kaleido_nd.c`, D 8, 4 places per axis, open, the same unit and rules, 16 neighbours), seeds 3, 4, 5 and 6, at fluctuation 0, 0.1, 0.25, 0.5, 0.75, 1 and 1.5, to t 6,000, recorded every 10 units, deleted after reading:
+`k8d -s SEED -t 6000 -v 0.07 -g G -D 1000 -e 100 -f world.bin`
+
+**Measure** (`scripts/time_axis.py`, run by `scripts/p18_world.sh`, scored by `scripts/p18_score.py`). Places alive in at least a fifth of the records, laid out in 3 dimensions by a spectral embedding of who beats with whom.
+- **Time strength:** the largest rank correlation between a layout axis and the order the places came alive.
+- **Space strength:** the same with their distance from the seed's place.
+- **Control:** time strength with each place's series shuffled in time.
+- A world with fewer than 20 kept places counts as no world, time strength 0.
+
+**Predictions.**
+1. Time comes from fluctuation, within a window. Pass: the median time strength (over the 4 seeds) peaks at a fluctuation between the ends (not 0, not 1.5), is at least 0.6 there, and is below 0.4 at 0, at 0.1 and at 1.5.
+2. Space does not shape the layout. Pass: at every fluctuation with a world, the median space strength is at most 0.2.
+
+**Limits, stated before the runs.** Seed 3 at 0, 0.5 and 1 was seen before (above). The layout method can split a graph that is not fully connected; that is reported, not corrected. One size and relief.
+
+**Result.** (added after the runs, as `scripts/p18_score.py` gives it)
+
+The score, as `scripts/p18_score.py` gives it, is in `results/p18/score.txt`; each world's numbers in `results/p18/r_FLUCTUATION_SEED.txt`.
+
+| fluctuation | time strength, seeds 3 / 4 / 5 / 6 | median | space (median) | control, seeds 3 / 4 / 5 / 6 |
+|---|---|---|---|---|
+| 0 | no world in any seed | 0 | – | – |
+| 0.1 | 0.997 / 0.998 / 0.997 / 0.998 | 0.998 | 0.068 | 0.336 / 0.120 / 0.071 / 0.107 |
+| 0.25 | 0.999 / 0.999 / 0.707 / 0.999 | 0.999 | 0.043 | 0.489 / 0.535 / 0.469 / 0.325 |
+| 0.5 | 0.841 / 0.938 / 0.999 / 0.818 | 0.889 | 0.032 | 0.671 / 0.628 / 0.603 / 0.617 |
+| 0.75 | 0.225 / 0.321 / 0.265 / 0.785 | 0.293 | 0.022 | 0.691 / 0.643 / 0.676 / 0.687 |
+| 1 | 0.173 / 0.274 / 0.245 / 0.090 | 0.209 | 0.016 | 0.737 / 0.723 / 0.751 / 0.738 |
+| 1.5 | 0.126 / 0.033 / 0.069 / 0.078 | 0.074 | 0.013 | 0.759 / 0.743 / 0.759 / 0.779 |
+
+- **Prediction 1 fails at its low end.** The peak is inside the range (0.25, median 0.999) and the high end falls below 0.4 (1.5: 0.074), but at fluctuation 0.1 the time strength was already 0.998, not below 0.4. With no fluctuation no world formed in any seed.
+- **Prediction 2 passes.** Space strength stayed at or below 0.068 at every fluctuation.
+
+**A fault in the control, seen in the result.** The shuffled control's time strength rises with fluctuation, from about 0.1 to 0.76. Shuffling keeps how long each place was alive, and that alone tracks birth order. So the control is not neutral at high fluctuation. At low fluctuation the world (0.998) stands far above it (0.07 to 0.34); at fluctuation 0.75 and above the world falls below its own control.
+
+**Claude's interpretation, marked as such.** Time needs fluctuation, but only a little: any fluctuation at all gives the world a clean order of becoming, and it fades as fluctuation grows, until at high fluctuation the world's relations hide even the order that the mere length of each place's life would show. Not a window with two edges, but a threshold and a fade. Space never shapes the layout.
+
+## P19. Fluctuation as the echo of unstable worlds
+
+**Written before the runs.** The source worlds and our worlds are recorded after this is written. The scripts and this text are fingerprinted before running.
+
+**Idea, from the model's author.** Fluctuation is all the unstable worlds, born and collapsed, still resonating into ours.
+
+**Why.** Until now fluctuation was a setting of ours (`-g`): sparks dropped at random. Here our world has none of its own (`-g 0`; alone, P18 showed, it never starts), and the only sparks it gets come from unstable worlds.
+
+**Source** (`scripts/p19_source.py`). Four unstable 3D worlds (`src/kaleido3d.c`, 24 wide, wrapped, void relief 0.02, which fill, die all at once, and form again), seeds 3 to 6, to t 6,000, recorded every unit:
+`k3d24 -s SEED -t 6000 -v 0.02 -z 0 -g 0.5 -w -D 1000 -e 10 -f source.bin`
+In each, the places that die each unit are counted; the counts are summed over the four and scaled so that the mean is 0.25 sparks per unit (the P18 setting). That is the **feed**. The **shuffled feed** is the same values in shuffled order: every burst kept, its timing lost.
+
+**Our worlds.** The 8D world as in P18 with no fluctuation of its own, given the feed instead (a new option, `-F`, added to `src/kaleido_nd.c`; without it the world is byte for byte as before), seeds 3 to 6, once with the feed and once with the shuffled feed:
+`k8f -s SEED -t 6000 -v 0.07 -g 0 -D 1000 -F feed.f32 -e 100 -f world.bin`
+
+**Measure** (`scripts/p19_world.sh`, `scripts/time_axis.py` unchanged from P18, `scripts/p19_score.py`).
+- **Time strength** as in P18.
+- **Resonance:** the correlation, over 10-unit bins, between our world's births and the real feed's sparks.
+
+**Predictions.**
+1. Our world forms from the unstable worlds alone, and has a line of becoming. Pass: with the real feed, time strength at least 0.6 in at least 3 of 4 seeds.
+2. What it receives keeps the unstable worlds' timing. Pass: with the real feed, resonance at least 0.3 in at least 3 of 4 seeds; with the shuffled feed, resonance with the real feed's timing below 0.1 (in size) in at least 3 of 4.
+
+**Limits, stated before the runs.** P18 showed that random sparks at this rate already give a line of becoming, so prediction 1 alone does not tell echo from noise; prediction 2 is the test of that. Births in our world also come from its own growth, which the feed does not drive directly.
+
+**Result.** (added after the runs, as `scripts/p19_score.py` gives it)
+
+The score, as `scripts/p19_score.py` gives it, is in `results/p19/score.txt`; the feeds, each world's layout numbers and births are in `results/p19/`.
+
+| feed | time strength, seeds 3 / 4 / 5 / 6 | births vs the real feed's timing, seeds 3 / 4 / 5 / 6 |
+|---|---|---|
+| real | 0.563 / 0.251 / 0.397 / 0.209 | 0.648 / 0.657 / 0.645 / 0.644 |
+| shuffled | 0.137 / 0.175 / 0.444 / 0.517 | −0.004 / 0.016 / 0.016 / 0.015 |
+
+- **Prediction 1 fails.** Our world formed from the unstable worlds alone (about 1,600 kept places in every seed, where alone it never starts), but its line of becoming reached 0.6 in no seed (0.209 to 0.563).
+- **Prediction 2 passes.** With the real feed, our world's births followed the unstable worlds' timing at 0.644 to 0.657 in every seed; with the shuffled feed, at −0.004 to 0.016.
+
+**What the result shows, without interpretation.** The four unstable worlds died in 425 of the 6,000 units, in bursts of up to 15.6 sparks a unit. Fed that, our world came alive and its births kept the bursts' timing; the same bursts at shuffled times left no trace of the original timing.
+
+**Claude's interpretation, marked as such.** The echo of unstable worlds does reach ours and keeps its rhythm, and it is enough to start a world that cannot start alone. But each spark of the feed is itself a birth in our world, so part of the 0.65 is the echo arriving, not our world taking it up; it says that the timing arrives, not that our world amplifies it. Fed in bursts, our world has a weaker line of becoming than fed evenly (P18 at the same mean rate: 0.999): many births at once blur before and after, as high fluctuation did in P18.
+
+**Correction from the model's author, after the run.** 3D worlds are not a thing: 3D is only for us to perceive, a projection of transformed 8 dimensions. The source worlds here were 3D worlds (`src/kaleido3d.c`); under that definition, sources should be 8-dimensional worlds, with 3D used only for the view.
+
+## Where this stands
+
+**From the model's author.** This is final for now. Until there is more computing capacity, nothing more can be done: the limit is how many worlds can be matched into a set of the known Mandelbrot kind, nothing else.
+
+The last picture, `media/worlds-seen-heard-and-timed.mp4`, is a view, not a test: the 1,024 worlds of the P15 grid, each read as 8 numbers from its own beat, rotated into 3 axes by principal directions (94% of their spread kept), with sound from each world's restlessness and a pulse from the P19 echo. In it, the bounded worlds gather apart from the collapsing ones, which spread along a graded arm. A spectral layout was tried first and put nearly all the worlds on two points, so it was not used.

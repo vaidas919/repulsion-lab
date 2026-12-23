@@ -22,6 +22,7 @@ static int WRAP = 0, whole = 1;
 static const Chem CHEM = { 0.08, 0.05, 5.0 };
 static const Chem WHOLE = { 0.0, 0.05, INFINITY };
 static Node **at; static double *dead_since; static Node *world;
+static float *FEED = NULL; static long NFEED = 0;   /* -F: sparks per unit of time, one value per unit, from outside this world */
 static double rnd(void) { return (double)rand() / RAND_MAX; }
 static long step_to(long i, int axis, int dir) {          /* neighbour index, or -1 past an open edge */
     long c = (i / STRIDE[axis]) % SIDE, nc = c + dir;
@@ -33,11 +34,13 @@ static int is_void(long i) { Node *n = at[i]; return !n || (!n->alive && now - d
 static int inert(long i) { return at[i] && !at[i]->alive && !is_void(i); }
 int main(int argc, char **argv) {
     int c, seed = 1, every = 50; double tmax = 2000; FILE *rec = NULL;
-    while ((c = getopt(argc, argv, "ns:t:e:v:z:D:f:g:w")) != -1) {
+    while ((c = getopt(argc, argv, "ns:t:e:v:z:D:f:g:wF:")) != -1) {
         if (c == 'n') whole = 0; else if (c == 's') seed = atoi(optarg); else if (c == 't') tmax = atof(optarg);
         else if (c == 'e') every = atoi(optarg); else if (c == 'v') VOID_RELIEF = atof(optarg); else if (c == 'z') NOISE = atof(optarg);
         else if (c == 'D') DECAY = atof(optarg); else if (c == 'g') SPONTANEOUS = atof(optarg); else if (c == 'w') WRAP = 1;
-        else if (c == 'f') rec = fopen(optarg, "wb"); else return 1;
+        else if (c == 'f') rec = fopen(optarg, "wb");
+        else if (c == 'F') { FILE *q = fopen(optarg, "rb"); fseek(q, 0, SEEK_END); NFEED = ftell(q) / sizeof(float); rewind(q); FEED = malloc(NFEED * sizeof(float)); if (fread(FEED, sizeof(float), NFEED, q) != (size_t)NFEED) return 1; fclose(q); }
+        else return 1;
     }
     for (int a = 0; a < D; a++) { STRIDE[a] = NP; NP *= SIDE; }
     at = calloc(NP, sizeof *at); dead_since = malloc(NP * sizeof *dead_since);
@@ -64,9 +67,14 @@ int main(int argc, char **argv) {
             n->contact[0] += (rnd() - 0.5) * NOISE * dt;
         }
         engine_step(world, &CHEM, dt);
-        if (SPONTANEOUS > 0 && rnd() < SPONTANEOUS * dt) {
-            long i = (long)(rnd() * NP) % NP;
-            if (is_void(i)) { if (at[i]) { at[i]->alive = 1; unit_init(&at[i]->u[0], &CHEM, 0.5); } else make(i, 0.5); dead_since[i] = -1; }
+        {   /* sparks: the world's own fluctuation (-g), and any fed from outside (-F) */
+            double want = SPONTANEOUS * dt;
+            if (FEED && (long)now < NFEED) want += FEED[(long)now] * dt;
+            int sparks = (int)want; if (rnd() < want - sparks) sparks++;
+            for (int q = 0; q < sparks; q++) {
+                long i = (long)(rnd() * NP) % NP;
+                if (is_void(i)) { if (at[i]) { at[i]->alive = 1; unit_init(&at[i]->u[0], &CHEM, 0.5); } else make(i, 0.5); dead_since[i] = -1; }
+            }
         }
         for (long i = 0; i < NP; i++) {
             Node *n = at[i];

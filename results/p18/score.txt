@@ -1,0 +1,10 @@
+fluctuation 0     time strength - - - -  median 0.000  | space median -  | control - - - -
+fluctuation 0.1   time strength 0.997 0.998 0.997 0.998  median 0.998  | space median 0.068  | control 0.336 0.120 0.071 0.107
+fluctuation 0.25  time strength 0.999 0.999 0.707 0.999  median 0.999  | space median 0.043  | control 0.489 0.535 0.469 0.325
+fluctuation 0.5   time strength 0.841 0.938 0.999 0.818  median 0.889  | space median 0.032  | control 0.671 0.628 0.603 0.617
+fluctuation 0.75  time strength 0.225 0.321 0.265 0.785  median 0.293  | space median 0.022  | control 0.691 0.643 0.676 0.687
+fluctuation 1     time strength 0.173 0.274 0.245 0.090  median 0.209  | space median 0.016  | control 0.737 0.723 0.751 0.738
+fluctuation 1.5   time strength 0.126 0.033 0.069 0.078  median 0.074  | space median 0.013  | control 0.759 0.743 0.759 0.779
+peak at fluctuation 0.25, median 0.999
+P1 a window of fluctuation for time: FAIL
+P2 space does not shape the layout: PASS
