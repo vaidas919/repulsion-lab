@@ -1,0 +1,5 @@
+size  64  concentration 0.210 0.194 0.222 0.214 -> 0 of 4  split/join 0.014 0.038 0.028 0.013 -> 0 of 4  gini 0.403 0.382 0.430 0.410 (median 0.406)
+size 128  concentration 0.203 0.193 0.198 0.203 -> 0 of 4  split/join 0.000 0.050 0.059 0.058 -> 0 of 4  gini 0.400 0.358 0.367 0.388 (median 0.378)
+P1 few founders hold most shapes: FAIL
+P2 splits outnumber joins: FAIL
+P3 same form at both sizes: gini medians differ by 0.029 (at most 0.10): PASS

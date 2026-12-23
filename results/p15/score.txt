@@ -1,0 +1,4 @@
+results/p15/grid.npz  worlds 1024  bounded 269  with coherence 1024  near the edge 376
+  coherence median: inside 0.331  outside 0.138  near the edge 0.141  all 0.167
+  least coherent 10%: 103 worlds, 0.184 near the edge; all: 0.367 near the edge  enrichment 0.502
+  body: median correlation of beat changes among bounded worlds 0.343

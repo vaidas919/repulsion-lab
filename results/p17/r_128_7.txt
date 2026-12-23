@@ -1,0 +1,1 @@
+/tmp/p17/w_128_7.bin  shapes 63178  founders 697  splits 0  joins 336  split/join 0.000  concentration (top 10% of lineages) 0.203  gini 0.400  largest lineage 196

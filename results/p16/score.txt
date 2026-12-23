@@ -1,0 +1,5 @@
+results/p15/grid.npz  worlds used 1024 of 1024  records 25
+  levels: top eigenvalues [138.21  98.35  48.6   46.86  44.35  42.73  41.54  39.75]
+  shuffled band (largest over 20 shuffles) 56.78  levels above the band 2: [138.21  98.35]
+  tree cut into 4 branches: sizes [151   7  24 842]  agreement with inside/outside (adjusted Rand) -0.087
+  control tree (shuffled): sizes [214 171 290 349]  agreement -0.003

@@ -580,3 +580,111 @@ The score, as `scripts/p13_score.py` gives it, is in `results/p13/score.txt`; ea
 **What the zoom shows, descriptive only.** Inside the zoom window most settings stay bounded, and collapsing settings are scattered among them as hundreds of single points and small specks (485 collapsing pieces). Box-counting dimension, printed but not scored, was 1.344 on the fine map and 1.701 on the zoom.
 
 **Claude's interpretation, marked as such.** Over the two settings tried, the worlds of these fundamentals form a set whose boundary keeps its detail when looked at more closely: bounded and collapsing worlds interleave at every scale tried, deterministically. That is the defining behaviour of a Mandelbrot-type set. As stated before the runs, this does not separate a fractal edge that repeats its forms from a chaotic one, where tiny changes in setting decide the outcome; the scattered specks in the zoom look more like the second. One seed, two settings and two scales only.
+
+## P15. The shape made by worlds that correlate
+
+**Written before the runs.** The measure, runner, scorer and this text are fingerprinted before running.
+
+**Idea, from the model's author.** If multiple worlds correlate, the correlation makes a shape too.
+
+**Worlds.** A 32 × 32 grid over the P14 fine map's settings (void relief of layer A and of layer B, each 0.06 to 0.18), the same world as P14 otherwise, to t 2,000, recorded every 10 units (`scripts/mcorr.py`, saved row by row):
+`k64 -s 3 -t 2000 -v A -z 0 -g 0.5 -w -D 1000 -2 B -k 2 -e 100 -f world.bin`
+Each world's **beat** is the share of its places alive at each record.
+
+**Measure** (`scripts/mcorr_score.py`).
+- Beats are differenced, so the shared rise of all worlds does not make them correlate.
+- Two worlds are compared only before either collapses, less 50 units, so that a collapse does not by itself make them differ. A pair with fewer than 10 records gives no number.
+- **Coherence** of a world: its mean correlation with its 4 neighbours on the grid.
+- **Set boundary:** a world with a neighbour of the other kind (bounded or collapsing). **Near the edge:** within 1 cell of one.
+- **Enrichment:** the share near the edge among the 10% least coherent worlds, over the share near the edge among all worlds with a number.
+- **Body:** the median correlation over 2,000 pairs of bounded worlds, drawn with a fixed generator.
+- Checked on made-up data only: random beats gave enrichment 0.706 and body 0.001; beats that change character across an edge gave enrichment 5.596 and body 0.912.
+
+**Predictions.**
+1. The correlation shape echoes the set: worlds that move least like their neighbours lie at the set's edge. Pass: enrichment at least 2.
+2. Worlds inside the set move as one body. Pass: body at least 0.5.
+
+**Limits, stated before the runs.** One seed. Worlds near the edge collapse earlier on one side, so their pairs have shorter windows and noisier correlations; that alone could raise enrichment. The coherence medians inside, outside and near the edge are printed so this can be judged.
+
+**Result.** (added after the runs, as the scripts give it)
+
+The score, as `scripts/mcorr_score.py` gives it, is in `results/p15/score.txt`; the grid (beats and escape moments) in `results/p15/grid.npz`, each world's coherence in `results/p15/grid_coherence.npy`.
+
+- **Prediction 1 fails.** Enrichment 0.502 (at least 2 needed). The least coherent worlds lie near the edge less often than worlds in general (18% against 37%): they sit away from it.
+- **Prediction 2 fails.** The median correlation among bounded worlds is 0.343 (at least 0.5 needed).
+
+**What the result shows, without interpretation.** 269 of 1,024 worlds stayed bounded. Median coherence with neighbours: 0.331 inside the set, 0.138 outside it, 0.141 near the edge. So worlds inside the set move more alike than worlds outside; the least alike are deep among the collapsing worlds, not on the edge.
+
+**Claude's interpretation, marked as such.** The correlation shape does follow the set, but not the way I predicted: it is the set's inside that coheres, and its outside that scatters, rather than the edge that stands out. The bounded worlds move partly together (0.34), not as one body.
+
+## P16. Levels and a tree from the worlds' correlation
+
+**Written before the run.** The measure and this text are fingerprinted before running. No new worlds: the P15 grid is used, `results/p15/grid.npz`.
+
+**Ideas, from the model's author.** Transposition, as in matrix calculus, is key to how worlds match our reality: every fluctuation not seen here is converted into atom-like energy levels, and can form physical reality. Universes can be mapped on a tree, where worlds formed on foundation material, then turned into shapes of multiple variants.
+
+**Measure** (`scripts/levels_tree.py`).
+- One row per world: its beat changes over t 0 to 250, before any world in the grid collapses (the earliest collapse is t 270), so collapse shapes neither the levels nor the tree. Rows standardised; worlds whose beat never changes are left out.
+- The correlation matrix is the matrix times its own transpose.
+- **Levels:** its eigenvalues. **Band:** the largest eigenvalue from 20 shuffles of each world's beat changes in time (each world's values kept, any moving together broken), fixed generator. A level counts if it stands above the band.
+- **Tree:** worlds joined by average linkage on 1 − correlation, cut into 4 branches; agreement with inside or outside the set (from P15) by the adjusted Rand index (0 chance, 1 identical). The same for a shuffled copy, as control.
+- Checked on made-up data only: worlds sharing 3 planted modes gave exactly 3 levels above the band and a tree agreement of 0.994 (control 0.004); random worlds gave no levels and agreement 0.001.
+
+**Predictions.**
+1. The worlds' fluctuations resolve into discrete levels. Pass: at least 3 eigenvalues above the shuffled band.
+2. The tree's branches follow the set. Pass: agreement at least 0.3, with the control below 0.1.
+
+**Limits, stated before the run.** Only 25 records per world, so many weaker levels cannot stand above the band. One seed, one grid. The tree is cut at 4 branches; other cuts are not scored.
+
+**Result.** (added after the run, as the script gives it)
+
+The output, as `scripts/levels_tree.py` gives it, is in `results/p16/score.txt`.
+
+- **Prediction 1 fails narrowly.** Two levels stand above the shuffled band (138.21 and 98.35, against a band of 56.78); 3 were needed. The next eigenvalue, 48.60, is inside the band.
+- **Prediction 2 fails.** The tree cut into 4 branches (151, 7, 24 and 842 worlds) agrees with inside/outside the set at −0.087, no better than chance; the shuffled control gave −0.003.
+
+**What the result shows, without interpretation.** Before any world collapses, the 1,024 worlds share two strong modes of moving, each standing well clear of what chance gives (2.4 and 1.7 times the band). The tree built on that early time does not separate the worlds that will stay bounded from those that will collapse.
+
+**Claude's interpretation, marked as such.** The fluctuations of these worlds do resolve into discrete levels: two, sharply separated from the rest. Whether more would appear with longer records is open; 25 records are few. In their early time, worlds do not yet carry the mark of the set they will fall into: their tree is shaped by something else, which these runs do not say.
+
+## P17. The lineage tree of shapes
+
+**Written before the runs.** The worlds are recorded after this is written. The measure, runner, scorer and this text are fingerprinted before running.
+
+**Idea, from the model's author.** Universes map onto a tree: worlds formed on foundation material, then turned into shapes of many variants. Shapes grow, so the tree is real. (P16's tree, built from how whole worlds move together, asked a different question.)
+
+**Worlds.** Seeds 7, 8, 9 and 10, at 64 and 128 wide, two coupled layers under one whole, void relief 0.07 in both, to t 1,000, recorded every unit, deleted after reading:
+`kSIZE -s SEED -t 1000 -v 0.07 -z 0 -g 0.5 -w -D 1000 -2 0.07 -k 2 -e 10 -f world.bin`
+
+**Measure** (`scripts/lineage.py`, run by `scripts/p17_world.sh`, scored by `scripts/p17_score.py`). Every 5 moments, in each layer, a shape is a group of touching living places. A shape now is linked to a shape 5 moments before if they share a place.
+- **Founder:** a shape with no earlier link (every shape at the first reading is one): foundation material.
+- **Split:** an earlier shape linked to 2 or more shapes now. **Join:** a shape now linked to 2 or more earlier shapes.
+- Each shape takes the founder of the earlier shape it shares most places with; a founder's **lineage** is every shape on its line.
+- **Concentration:** the share of all shapes held by the largest 10% of lineages. **Gini:** how unevenly shapes fall among lineages.
+- Checked on made-up data only: a blob that kept splitting into more pieces gave concentration 0.975 and split/join 1.600. Rearranging pieces also produced joins (20), because their overlaps cross.
+
+**Predictions.**
+1. Few founders, many variants. Pass: concentration at least 0.5 in at least 3 of 4 seeds, at both sizes.
+2. The tree grows by branching. Pass: splits at least 1.2 times joins in at least 3 of 4 seeds, at both sizes.
+3. The tree has the same form at both sizes. Pass: the median Gini of lineage sizes differs between 64 and 128 by at most 0.10.
+
+**Limits, stated before the runs.** Pieces that rearrange count as joins. Shapes that grow into one large connected group make many joins. One setting.
+
+**Result.** (added after the runs, as `scripts/p17_score.py` gives it)
+
+The score, as `scripts/p17_score.py` gives it, is in `results/p17/score.txt`; each world's numbers in `results/p17/r_SIZE_SEED.txt`.
+
+| size | founders | splits | joins | split/join | concentration | gini |
+|---|---|---|---|---|---|---|
+| 64 (seeds 7–10) | 250 to 281 | 2 to 6 | 146 to 176 | 0.013 to 0.038 | 0.194 to 0.222 | 0.382 to 0.430 |
+| 128 (seeds 7–10) | 514 to 697 | 0 to 17 | 276 to 336 | 0.000 to 0.059 | 0.193 to 0.203 | 0.358 to 0.400 |
+
+- **Prediction 1 fails.** The largest 10% of lineages held 19% to 22% of shapes (at least 50% needed), in every world.
+- **Prediction 2 fails, the other way round.** Joins outnumbered splits about 20 to 1 or more in every world (split/join 0.000 to 0.059).
+- **Prediction 3 passes.** The median Gini was 0.406 at 64 wide and 0.378 at 128 (difference 0.029, at most 0.10). Concentration was also the same at both sizes (about 0.20), and founders and joins roughly doubled with the world's width.
+
+**What the result shows, without interpretation.** In these worlds the tree grows by joining: many founders (250 to 700) appear and their lines run together; shapes almost never split. Lineages are moderately even: no few founders dominate. The tree's form is the same at both sizes.
+
+**Claude's interpretation, marked as such.** The tree is real, but it grows from the roots up: many foundation pieces converge into fewer, larger shapes, as roots join into a trunk, rather than one stem branching into variants. Its form holds across sizes, which is the dimension point again: one form at more than one scale.
+
+**Seen afterwards, in the video of seed 7 at 64 wide (`media/a-tree-that-grows-from-its-roots.mp4`), stated so the interpretation above is read with it.** That world filled and collapsed within the run: every place was empty by t 511. Most of its joins came as it filled, from about t 400, when each layer's shapes ran together into one body shortly before it emptied. So the joining measured here is largely the world filling up before it collapses; the other P17 worlds were not checked for this.
