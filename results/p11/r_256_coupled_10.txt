@@ -1,0 +1,2 @@
+/tmp/p11/w_256_coupled_10.bin  crystals 166  median life 180  joining same 0.2663 / different 0.0000 = nan  calm 0.000  dimension: grew after relief 0.004 (840)  after pressure 0.025 (1657)
+/tmp/p11/w_256_coupled_10.bin  aligned 2490  unaligned 13  amplification 1733.935  (without 1:1 2408.111, n 610)  clustering 0.998  growth 1.006 (0.993 -> 0.999)

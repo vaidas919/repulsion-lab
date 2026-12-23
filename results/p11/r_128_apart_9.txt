@@ -1,0 +1,2 @@
+/tmp/p11/w_128_apart_9.bin  crystals 878  median life 330  joining same 0.2213 / different 0.0217 = 10.178  calm nan  dimension: grew after relief 0.155 (1497)  after pressure 0.135 (1388)
+/tmp/p11/w_128_apart_9.bin  chances 22894  crossed 28  rate 0.00122  medians: resonance nan pressure 0.051  both high nan (0)  resonance only nan (0)  pressure only 0.00163 (11020)  both low 0.00084 (11874)  both-high / best single nan

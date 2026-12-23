@@ -1,0 +1,3 @@
+  layer 0  readings 1053  packing early 1.104 late 1.089  change 0.986  density change 1.010
+  layer 1  readings 1022  packing early 1.101 late 1.164  change 1.057  density change 1.029
+/tmp/p12/w_256_apart_9.bin  packing change 1.022  density change 1.020

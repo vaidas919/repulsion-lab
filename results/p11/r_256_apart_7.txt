@@ -1,0 +1,2 @@
+/tmp/p11/w_256_apart_7.bin  crystals 1578  median life 750  joining same 0.2007 / different 0.0094 = 21.279  calm nan  dimension: grew after relief 0.143 (1290)  after pressure 0.086 (1422)
+/tmp/p11/w_256_apart_7.bin  chances 115663  crossed 20  rate 0.00017  medians: resonance nan pressure 0.051  both high nan (0)  resonance only nan (0)  pressure only 0.00021 (56826)  both low 0.00014 (58837)  both-high / best single nan

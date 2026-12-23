@@ -1,0 +1,2 @@
+/tmp/p11/w_64_coupled_8.bin  crystals 0  median life -  joining same nan / different nan = nan  calm nan  dimension: grew after relief nan (0)  after pressure nan (0)
+/tmp/p11/w_64_coupled_8.bin  aligned 1165  unaligned 3  amplification 36.641  (without 1:1 27.865, n 312)  clustering 0.998  growth 1.000 (0.998 -> 0.997)

@@ -1,0 +1,3 @@
+  layer 0  readings 174  packing early 1.074 late 1.012  change 0.942  density change 1.016
+  layer 1  readings 175  packing early 1.124 late 0.950  change 0.845  density change 0.966
+/tmp/p12/w_128_coupled_9.bin  packing change 0.894  density change 0.991

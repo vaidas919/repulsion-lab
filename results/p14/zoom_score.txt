@@ -1,0 +1,1 @@
+results/p14/zoom.npy  bounded 2836 of 4096  boundary cells 2084  pieces 545 (bounded 60, collapsing 485)  dimension 1.701 (not scored)

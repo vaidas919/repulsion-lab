@@ -1,0 +1,61 @@
+seed-level numbers
+   64 apart   seed  7  joining same 0.2352 / different 0.0  crossing rate per 10,000 36.33 (8 / 2202)
+   64 apart   seed  8  joining same 0.297 / different 0.0309  crossing rate per 10,000 0.00 (0 / 2225)
+   64 apart   seed  9  joining same 0.271 / different 0.0  crossing rate per 10,000 4.04 (1 / 2476)
+   64 apart   seed 10  joining same 0.2452 / different 0.05  crossing rate per 10,000 50.10 (13 / 2595)
+   64 coupled seed  7  joining same 0.3168 / different 0.0  aligned share 0.995
+   64 coupled seed  8  joining same None / different None  aligned share 0.997
+   64 coupled seed  9  joining same None / different None  aligned share 1.000
+   64 coupled seed 10  joining same None / different None  aligned share 1.000
+   64 nested  seed  7  joining same 0.0 / different None  aligned share 1.000
+   64 nested  seed  8  joining same None / different None  aligned share 1.000
+   64 nested  seed  9  joining same 0.0 / different 0.0  aligned share 0.999
+   64 nested  seed 10  joining same None / different None  aligned share 0.999
+  128 apart   seed  7  joining same 0.2152 / different 0.0  crossing rate per 10,000 1.29 (3 / 23238)
+  128 apart   seed  8  joining same 0.2217 / different 0.0364  crossing rate per 10,000 2.25 (4 / 17757)
+  128 apart   seed  9  joining same 0.2213 / different 0.0217  crossing rate per 10,000 12.23 (28 / 22894)
+  128 apart   seed 10  joining same 0.2222 / different 0.0109  crossing rate per 10,000 6.83 (20 / 29276)
+  128 coupled seed  7  joining same 0.1507 / different 0.0  aligned share 0.991
+  128 coupled seed  8  joining same 0.1429 / different 0.0  aligned share 0.991
+  128 coupled seed  9  joining same 0.3137 / different 0.0  aligned share 0.989
+  128 coupled seed 10  joining same 0.1842 / different 0.0  aligned share 0.990
+  128 nested  seed  7  joining same 0.2128 / different 0.006  aligned share 0.984
+  128 nested  seed  8  joining same 0.1902 / different 0.0182  aligned share 0.988
+  128 nested  seed  9  joining same 0.184 / different 0.0132  aligned share 0.986
+  128 nested  seed 10  joining same 0.1796 / different 0.0  aligned share 0.940
+  256 apart   seed  7  joining same 0.2007 / different 0.0094  crossing rate per 10,000 1.73 (20 / 115663)
+  256 apart   seed  8  joining same 0.1905 / different 0.0  crossing rate per 10,000 1.06 (11 / 103974)
+  256 apart   seed  9  joining same 0.1885 / different 0.0  crossing rate per 10,000 2.67 (47 / 175914)
+  256 apart   seed 10  joining same 0.2033 / different 0.0  crossing rate per 10,000 3.32 (27 / 81419)
+  256 coupled seed  7  joining same 0.2412 / different 0.0  aligned share 0.977
+  256 coupled seed  8  joining same 0.1782 / different 0.0606  aligned share 0.998
+  256 coupled seed  9  joining same 0.1639 / different 0.0068  aligned share 0.968
+  256 coupled seed 10  joining same 0.2663 / different 0.0  aligned share 0.995
+  256 nested  seed  7  joining same 0.1831 / different 0.0037  aligned share 0.871
+  256 nested  seed  8  joining same 0.1799 / different 0.0008  aligned share 0.918
+  256 nested  seed  9  joining same 0.1887 / different 0.0024  aligned share 0.732
+  256 nested  seed 10  joining same 0.1873 / different 0.0011  aligned share 0.933
+P1 same-frequency joining
+  size  64 coupled  1 of 4 seeds pass (3 no number)  cell fail
+  size  64 nested   0 of 4 seeds pass (3 no number)  cell fail
+  size  64 apart    4 of 4 seeds pass (0 no number)  cell PASS
+  size 128 coupled  4 of 4 seeds pass (0 no number)  cell PASS
+  size 128 nested   4 of 4 seeds pass (0 no number)  cell PASS
+  size 128 apart    4 of 4 seeds pass (0 no number)  cell PASS
+  size 256 coupled  4 of 4 seeds pass (0 no number)  cell PASS
+  size 256 nested   4 of 4 seeds pass (0 no number)  cell PASS
+  size 256 apart    4 of 4 seeds pass (0 no number)  cell PASS
+  cells passing 7 of 9, needed 8: FAIL
+P2 partners lock into step
+  size  64 coupled  4 of 4 seeds pass (0 no number)  cell PASS
+  size  64 nested   4 of 4 seeds pass (0 no number)  cell PASS
+  size 128 coupled  4 of 4 seeds pass (0 no number)  cell PASS
+  size 128 nested   4 of 4 seeds pass (0 no number)  cell PASS
+  size 256 coupled  4 of 4 seeds pass (0 no number)  cell PASS
+  size 256 nested   2 of 4 seeds pass (0 no number)  cell fail
+  cells passing 5 of 6, needed 5: PASS
+P3 coincidence between apart worlds
+  size  64 apart    1 of 4 seeds pass (0 no number)  cell fail
+  size 128 apart    2 of 4 seeds pass (0 no number)  cell fail
+  size 256 apart    4 of 4 seeds pass (0 no number)  cell PASS
+  cells passing 1 of 3, needed 3: FAIL

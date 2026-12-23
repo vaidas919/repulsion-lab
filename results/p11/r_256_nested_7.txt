@@ -1,0 +1,2 @@
+/tmp/p11/w_256_nested_7.bin  crystals 725  median life 310  joining same 0.1831 / different 0.0037 = 49.719  calm 1.000  dimension: grew after relief 0.027 (14772)  after pressure 0.070 (1312)
+/tmp/p11/w_256_nested_7.bin  aligned 729  unaligned 108  amplification 36768836.000  (without 1:1 70468688.000, n 310)  clustering 1.179  growth 1.160 (0.862 -> 1.000)

@@ -1,0 +1,1 @@
+repeat check: 16 of 16 points gave the same escape moment

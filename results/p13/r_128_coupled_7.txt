@@ -1,0 +1,1 @@
+/tmp/p13/w_128_coupled_7.bin  shapes: rising 410 runs constancy 1.5623 rate 0.0001  falling 978 runs constancy 0.1550 rate 0.0071  |  places: rising 432 constancy 1.5089 rate 0.0001  falling 952 constancy 0.2147 rate 0.0056

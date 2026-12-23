@@ -1,0 +1,2 @@
+/tmp/p11/w_128_nested_10.bin  crystals 118  median life 180  joining same 0.1796 / different 0.0000 = nan  calm 0.000  dimension: grew after relief 0.039 (1471)  after pressure 0.074 (243)
+/tmp/p11/w_128_nested_10.bin  aligned 874  unaligned 56  amplification 125237224.000  (without 1:1 136742528.000, n 262)  clustering 1.650  growth 1.093 (0.915 -> 1.000)

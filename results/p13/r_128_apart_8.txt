@@ -1,0 +1,1 @@
+/tmp/p13/w_128_apart_8.bin  shapes: rising 32 runs constancy 0.5201 rate 0.0002  falling 1267 runs constancy 0.0368 rate 0.0084  |  places: rising 39 constancy 0.2900 rate 0.0005  falling 1234 constancy 0.0311 rate 0.0085

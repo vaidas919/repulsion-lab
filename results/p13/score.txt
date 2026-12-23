@@ -1,0 +1,25 @@
+size 128 coupled
+   seed  7  rising 410 runs constancy 1.562 rate 0.0001 | falling 978 runs constancy 0.155 rate 0.0071  fail
+   seed  8  rising 294 runs constancy 1.515 rate 0.0002 | falling 597 runs constancy 0.219 rate 0.0108  fail
+   seed  9  rising 456 runs constancy 1.538 rate 0.0001 | falling 733 runs constancy 0.260 rate 0.0105  fail
+   seed 10  rising 309 runs constancy 1.546 rate 0.0002 | falling 552 runs constancy 0.222 rate 0.0094  fail
+   0 of 4 seeds pass (0 no number)  cell fail
+size 128 apart  
+   seed  7  rising 27 runs constancy 0.240 rate 0.0001 | falling 1372 runs constancy 0.048 rate 0.0083  no number
+   seed  8  rising 32 runs constancy 0.520 rate 0.0002 | falling 1267 runs constancy 0.037 rate 0.0084  fail
+   seed  9  rising 30 runs constancy 0.455 rate 0.0002 | falling 1427 runs constancy 0.030 rate 0.0074  fail
+   seed 10  rising 37 runs constancy 0.411 rate 0.0001 | falling 1376 runs constancy 0.033 rate 0.0074  fail
+   0 of 4 seeds pass (1 no number)  cell fail
+size 256 coupled
+   seed  7  rising 448 runs constancy 1.446 rate 0.0001 | falling 1687 runs constancy 0.133 rate 0.0089  fail
+   seed  8  rising 547 runs constancy 1.504 rate 0.0002 | falling 968 runs constancy 0.324 rate 0.0108  fail
+   seed  9  rising 415 runs constancy 1.499 rate 0.0000 | falling 1921 runs constancy 0.083 rate 0.0081  fail
+   seed 10  rising 513 runs constancy 1.443 rate 0.0002 | falling 934 runs constancy 0.321 rate 0.0093  fail
+   0 of 4 seeds pass (0 no number)  cell fail
+size 256 apart  
+   seed  7  rising 29 runs constancy 0.039 rate 0.0001 | falling 1883 runs constancy 0.026 rate 0.0093  no number
+   seed  8  rising 27 runs constancy 0.081 rate 0.0001 | falling 1764 runs constancy 0.032 rate 0.0107  no number
+   seed  9  rising 43 runs constancy 0.032 rate 0.0000 | falling 2213 runs constancy 0.033 rate 0.0097  fail
+   seed 10  rising 21 runs constancy 0.024 rate 0.0000 | falling 1771 runs constancy 0.046 rate 0.0105  no number
+   0 of 4 seeds pass (3 no number)  cell fail
+cells passing 0 of 4, needed 3: FAIL

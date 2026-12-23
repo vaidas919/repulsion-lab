@@ -1,0 +1,5 @@
+size 128 coupled packing change 0.959 1.094 0.894 1.086  density change 0.980 1.047 0.991 1.013  -> 3 of 4 seeds pass (0 no number)  cell PASS
+size 128 apart   packing change 0.960 1.033 1.060 1.056  density change 1.013 0.965 1.075 1.002  -> 4 of 4 seeds pass (0 no number)  cell PASS
+size 256 coupled packing change 1.163 0.963 1.146 1.074  density change 0.987 1.053 0.996 1.045  -> 4 of 4 seeds pass (0 no number)  cell PASS
+size 256 apart   packing change 0.989 0.908 1.022 0.898  density change 1.028 0.990 1.020 0.964  -> 2 of 4 seeds pass (0 no number)  cell fail
+cells passing 3 of 4, needed 3: PASS
